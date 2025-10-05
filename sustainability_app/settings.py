@@ -21,10 +21,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-y6y(zbga*ui37d5kj3@u69^-46^o19sod*7lm)9u*n#=fn&wra'
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'NO_KEY_FOUND')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = 'DYNO' not in os.environ
 
 ALLOWED_HOSTS = ['*'] if 'DYNO' in os.environ else ['localhost', '127.0.0.1']
 
