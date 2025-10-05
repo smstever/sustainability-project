@@ -26,7 +26,7 @@ SECRET_KEY = 'django-insecure-y6y(zbga*ui37d5kj3@u69^-46^o19sod*7lm)9u*n#=fn&wra
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['*'] if 'DYNO' in os.environ else ['localhost', '127.0.0.1']
 
 
 # Application definition
