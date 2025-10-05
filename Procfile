@@ -1,1 +1,1 @@
-web: gunicorn myproject.wsgi
+web: gunicorn sustainability_app.wsgi
