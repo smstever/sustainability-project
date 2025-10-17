@@ -1,0 +1,19 @@
+<h1>Activities</h1>
+<input type="search" placeholder="Find Activity"><button type="submit">Search</button>
+{% for t in topics %}
+    <h3>{{ t }}</h3>
+    {% for a in activity %}        
+        {% if a.topic == t %}
+	    <ul>
+                <li>
+		    {{ a.title }}
+		    {% if a.favorited %}
+		        <input type="checkbox" checked="checked">
+    		    {% else %}
+		        <input type="checkbox">
+  		    {% endif %}
+		</li>
+            </ul>
+        {% endif %}
+    {% endfor %}
+{% endfor %}

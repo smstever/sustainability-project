@@ -1,0 +1,17 @@
+<h1>My Favorite Activities</h1>
+{% if favorites %}
+    {% for t in topics %}
+        <h3>{{ t }}</h3>
+        {% for a in favorites %}        
+            {% if a.topic == t %}
+	        <ul>
+                    <li>{{ a.title }}</li>
+                </ul>
+            {% endif %}
+        {% endfor %}
+    {% endfor %}
+{% else %}
+    <p>No activities favorited.</p>
+{% endif %}
+
+
