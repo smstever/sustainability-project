@@ -10,6 +10,6 @@ class LoginRequiredMiddleware:
     def __call__(self, request):
         # Skip exempt URLs
         if not request.user.is_authenticated and not any(request.path.startswith(prefix) for prefix in EXEMPT_PREFIXES):
-            return redirect('/login/')
+            return redirect('login')
         response = self.get_response(request)
         return response
