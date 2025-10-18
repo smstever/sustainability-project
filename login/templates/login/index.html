@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Login Page</title>
+  </head>
+  <body style="margin-left: 20px">
+    <style>
+      button {
+        font-weight: bold;  
+      }
+      .btn {
+        display: inline-block;
+        padding: 5px 10px;
+        color: black;
+        font-weight: bold;
+        font-size: 14px;  
+        text-decoration: none;
+        border-radius: 2px;
+        border-color: black;
+        border: 1px solid black;
+        text-align: center;
+    }
+    </style>
+
+    <h1 style="margin-bottom: 10px">Login with Google</h1>
+    <a class="btn" id="signup" href="{% url 'google_login' %}" style="margin-top: 10px">Sign in with Google</a>
+  </body>
+</html>

@@ -32,6 +32,7 @@ ALLOWED_HOSTS = ['*'] if 'DYNO' in os.environ else ['localhost', '127.0.0.1']
 # Application definition
 
 INSTALLED_APPS = [
+    'login.apps.LoginConfig',
     'activities.apps.ActivitiesConfig',
     'django.contrib.admin',
     'django.contrib.auth',
@@ -49,6 +50,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'sustainability_app.middleware.LoginRequiredMiddleware',
 ]
 
 ROOT_URLCONF = 'sustainability_app.urls'
