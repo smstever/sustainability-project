@@ -8,9 +8,22 @@
       button {
         font-weight: bold;  
       }
+      .btn-google {
+        display: inline-block;
+        padding: 5px 10px;
+        color: black;
+        font-weight: bold;
+        font-size: 14px;  
+        text-decoration: none;
+        border-radius: 2px;
+        border-color: black;
+        border: 1px solid black;
+        text-align: center;
+    }
     </style>
 
     <h1 style="margin-bottom: 10px">Login with Google</h1>
-    <button style="margin-top: 10px">Sign In</button>
+    <a class="btn-google" id="signin" style="margin-top: 10px">Sign In</a>
+    <a class="btn-google" id="signup" href="{% url 'google_login' %}" style="margin-top: 10px">Sign Up</a>
   </body>
 </html>

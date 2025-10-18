@@ -1,4 +1,4 @@
 venv/
 .env
 .idea/
-sustainability_app/__pycache__/
+**/__pycache__/
