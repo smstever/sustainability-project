@@ -82,4 +82,4 @@ def handle_google_response(request):
   user.save()
   login(request, user, backend='django.contrib.auth.backends.ModelBackend')
 
-  return HttpResponse('<h1>Login successful<h1>')
+  return HttpResponse(f'<h1>Login successful<h1><div>Account: {user.username} {"(moderator)" if user.groups.filter(name="Moderators").exists() else "(user)"}<div>')
