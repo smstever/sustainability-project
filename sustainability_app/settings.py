@@ -12,6 +12,10 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 from pathlib import Path
 import os
+from dotenv import load_dotenv
+import dj_database_url
+
+load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -24,7 +28,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'NO_KEY_FOUND')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = 'DYNO' not in os.environ
+DEBUG = True # 'DYNO' not in os.environ
 
 ALLOWED_HOSTS = ['*'] if 'DYNO' in os.environ else ['localhost', '127.0.0.1']
 
@@ -87,7 +91,9 @@ DATABASES = {
         'PASSWORD': os.environ.get('DB_PASSWORD', ''),
         'HOST': 'localhost',
         'PORT': '5432',
-    }
+    } if not os.environ.get('DATABASE_URL') else (
+        dj_database_url.config(default=os.environ.get('DATABASE_URL'))
+    )
 }
 
 # Password validation
