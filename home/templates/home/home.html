@@ -10,13 +10,13 @@
     <ul>
     {% if not request.user.is_authenticated %}
         <li><a href="{% url 'login' %}">Login</a></li>
+        <li><a href="{% url 'activities:index' %}">Activities Search</a></li>
     {% else %}
         <li><a href="{% url 'profiles:profile_detail' request.user.username %}">My Profile</a></li>
 
         {% if request.user.is_staff %}
             <li><a href="{% url 'profiles:profile_list' %}">All Profiles</a></li>
         {% endif %}
-        <li><a href="{% url 'activities:index' %}">Activities Search</a></li>
     {% endif %}
     {%  if request.user.is_authenticated %}
         <li><a href="{% url 'activities:my_fave' %}">My Favorite Activities</a></li>
