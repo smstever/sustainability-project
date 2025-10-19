@@ -6,6 +6,9 @@ from django.contrib.auth import login, get_user_model
 from django.shortcuts import render
 from dotenv import load_dotenv
 import os
+from django.urls import reverse
+from django.shortcuts import redirect
+
 
 os.environ["OAUTHLIB_INSECURE_TRANSPORT"] = "1" # REMOVE FOR PROD, ONLY FOR LOCAL DEV
 
@@ -82,4 +85,4 @@ def handle_google_response(request):
   user.save()
   login(request, user, backend='django.contrib.auth.backends.ModelBackend')
 
-  return render(request, 'home/home.html')
+  return redirect('home')
