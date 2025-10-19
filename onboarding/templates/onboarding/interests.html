@@ -1,0 +1,34 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Pick Interests</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; max-width: 680px; margin: 40px auto; }
+    .card { padding: 20px; border: 1px solid #ddd; border-radius: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin: 16px 0; }
+    button { padding: 10px 14px; border: none; border-radius: 8px; cursor: pointer; }
+    .primary { background: #2563eb; color: white; }
+    a { color: #2563eb; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Pick your interests</h1>
+    <p>(Prototype only — nothing is saved yet.)</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="grid">
+        <label><input type="checkbox" name="interests" value="Hiking"> Hiking</label>
+        <label><input type="checkbox" name="interests" value="Volunteering"> Volunteering</label>
+        <label><input type="checkbox" name="interests" value="Tech Talks"> Tech Talks</label>
+        <label><input type="checkbox" name="interests" value="Cooking"> Cooking</label>
+        <label><input type="checkbox" name="interests" value="Music"> Music</label>
+        <label><input type="checkbox" name="interests" value="Sports"> Sports</label>
+      </div>
+      <button class="primary" type="submit">Continue</button>
+      <span style="margin-left:8px"><a href="{% url 'onboarding:norms' %}">Skip for now</a></span>
+    </form>
+  </div>
+</body>
+</html>
