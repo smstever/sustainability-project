@@ -1,0 +1,8 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('', views.profile_list, name='profile_list'),
+    path('<str:username>/', views.profile_detail, name='profile_detail'),
+    path('edit/me/', views.profile_edit, name='profile_edit'),
+]
