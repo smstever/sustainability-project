@@ -45,7 +45,7 @@ def create_flow(redirect_uri):
   return flow
 
 def get_auth_url(request):
-  redirect_uri = request.build_absolute_uri('/login/google_callback')
+  redirect_uri = JS_ORIGIN + '/login/google_callback'
   flow = create_flow(redirect_uri)
   # Generate URL for request to Google's OAuth 2.0 server.
   # Use to set optional request parameters.
@@ -61,7 +61,7 @@ def get_auth_url(request):
   return authorization_url
 
 def handle_google_response(request):
-  redirect_uri = request.build_absolute_uri('/login/google_callback')
+  redirect_uri = JS_ORIGIN + '/login/google_callback'
   flow = create_flow(redirect_uri)
   flow.fetch_token(authorization_response=request.build_absolute_uri())
   request.session['credentials'] = {
