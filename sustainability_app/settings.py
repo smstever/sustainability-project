@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 from pathlib import Path
 import os
 from dotenv import load_dotenv
+import dj_database_url
 
 load_dotenv()
 
@@ -90,7 +91,9 @@ DATABASES = {
         'PASSWORD': os.environ.get('DB_PASSWORD', ''),
         'HOST': 'localhost',
         'PORT': '5432',
-    }
+    } if not os.environ.get('DATABASE_URL') else (
+        dj_database_url.config(default=os.environ.get('DATABASE_URL'))
+    )
 }
 
 # Password validation
