@@ -20,9 +20,6 @@ load_dotenv()
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SITE_ID = int(os.getenv("SITE_ID", "1"))
-ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
-
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
@@ -31,7 +28,7 @@ SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'NO_KEY_FOUND')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True # 'DYNO' not in os.environ
-
+SITE_ID = int(os.getenv("SITE_ID", "1"))
 ALLOWED_HOSTS = ['*'] if 'DYNO' in os.environ else ['localhost', '127.0.0.1']
 
 
