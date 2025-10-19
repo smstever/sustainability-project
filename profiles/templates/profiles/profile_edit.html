@@ -1,24 +1,25 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Edit Profile</title>
+  <title>Edit Profile</title>
 </head>
 <body>
-    <h1>Edit Your Profile</h1>
+  <h1>Edit Your Profile</h1>
 
-    <form>
-        <label>Name:</label><br>
-        <input type="text" name="name"><br><br>
+  <form method="POST">
+    {% csrf_token %}
+    <label>Name:</label><br>
+    <input type="text" name="name" value="{{ user_profile.name }}"><br><br>
 
-        <label>Bio:</label><br>
-        <textarea name="bio" rows="4" cols="40"></textarea><br><br>
+    <label>Bio:</label><br>
+    <textarea name="bio" rows="4" cols="40">{{ user_profile.bio }}</textarea><br><br>
 
-        <label>Interests:</label><br>
-        <input type="text" name="interests"><br><br>
+    <label>Interests:</label><br>
+    <textarea name="interests" rows="3" cols="40">{{ user_profile.interests }}</textarea><br><br>
 
-        <button type="submit">Save Changes</button>
-    </form>
+    <button type="submit">Save Changes</button>
+  </form>
 
-    <a href="{% url 'profile_list' %}">← Back to profiles</a>
+  <a href="{% url 'profiles:profile_list' %}">← Back to Users</a>
 </body>
 </html>
