@@ -5,8 +5,13 @@
     <title>Home</title>
 </head>
 <body>
-    <h1>Welcome</h1>
-
+    {% if request.user.is_authenticated %}
+    <h1>
+      Welcome, {{ request.user.first_name|default:request.user.username }}! ({{ role }})
+    </h1>
+    {% else %}
+        <h1>Welcome!</h1>
+    {% endif %}
     <ul>
     {% if not request.user.is_authenticated %}
         <li><a href="{% url 'login' %}">Login</a></li>
