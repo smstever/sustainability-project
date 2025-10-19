@@ -3,7 +3,7 @@ import google_auth_oauthlib.flow
 from google.oauth2 import id_token
 from google.auth.transport import requests
 from django.contrib.auth import login, get_user_model
-from django.shortcuts import redirect, HttpResponse
+from django.shortcuts import render
 from dotenv import load_dotenv
 import os
 
@@ -82,4 +82,4 @@ def handle_google_response(request):
   user.save()
   login(request, user, backend='django.contrib.auth.backends.ModelBackend')
 
-  return HttpResponse(f'<h1>Login successful<h1><div>Account: {user.username} {"(moderator)" if user.groups.filter(name="Moderators").exists() else "(user)"}<div>')
+  return render(request, 'home/home.html')
