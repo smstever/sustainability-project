@@ -21,7 +21,7 @@ from home.views import home
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', home, name='home'),
-    path('profiles/', include('profiles.urls')),  # include profiles app
+    path('profiles/', include('profiles.urls')),
     path('accounts/', include('django.contrib.auth.urls')),  # login/logout
     path('login/', include('login.urls')),
     path('activities/', include('activities.urls')),

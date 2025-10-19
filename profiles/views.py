@@ -10,7 +10,6 @@ def profile_detail(request, username):
     user = get_object_or_404(UserProfile, user__username=username)
     return render(request, 'profiles/profile_detail.html', {'user': user})
 
-@login_required
 def profile_edit(request):
     user_profile, created = UserProfile.objects.get_or_create(user=request.user)
 
