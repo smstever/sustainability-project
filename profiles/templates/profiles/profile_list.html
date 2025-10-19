@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>All Profiles</title>
+</head>
+<body>
+    <h1>All Profiles</h1>
+    <ul>
+        {% for profile in profiles %}
+        <li>
+            <a href="{% url 'profile_detail' profile.username %}">{{ profile.name }}</a> — {{ profile.bio }}
+        </li>
+        {% endfor %}
+    </ul>
+</body>
+</html>
