@@ -1,16 +1,18 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>All Profiles</title>
+  <title>{{ user.name }}</title>
 </head>
 <body>
-    <h1>All Profiles</h1>
-    <ul>
-        {% for profile in profiles %}
-        <li>
-            <a href="{% url 'profile_detail' profile.username %}">{{ profile.name }}</a> — {{ profile.bio }}
-        </li>
-        {% endfor %}
-    </ul>
+  <h1>{{ user.name }}</h1>
+
+  <p><strong>Bio:</strong> {{ user.bio }}</p>
+  <p><strong>Interests:</strong> {{ user.interests }}</p>
+
+  {% if request.user.username == user.user.username %}
+    <a href="{% url 'profiles:profile_edit' %}">Edit My Profile</a> |
+  {% endif %}
+
+  <a href="{% url 'home' %}">← Back to Home</a>
 </body>
 </html>
