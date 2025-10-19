@@ -2,7 +2,7 @@ from django.shortcuts import redirect
 from django.core.exceptions import PermissionDenied
 from django.conf import settings
 
-EXEMPT_PREFIXES = ['/login/', '/admin/']
+EXEMPT_PREFIXES = ['/login/', '/admin/','']
 ADMIN_ONLY_PREFIXES = ['/profiles/profile_list/']
 
 class LoginRequiredMiddleware:
