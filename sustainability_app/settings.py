@@ -28,7 +28,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'NO_KEY_FOUND')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = 'DYNO' not in os.environ
+DEBUG = True # 'DYNO' not in os.environ
 
 ALLOWED_HOSTS = ['*'] if 'DYNO' in os.environ else ['localhost', '127.0.0.1']
 
