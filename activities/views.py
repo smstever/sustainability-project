@@ -1,6 +1,7 @@
 from django.http import HttpResponse
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from .models import Activities
+from .forms import ActivitiesForm
 
 
 # Source / AI Citation
@@ -9,7 +10,15 @@ from .models import Activities
 #   (https://stackoverflow.com/questions/55237205/how-to-get-all-values-for-a-certain-field-in-django-orm)
 def index(request):
     activity = Activities.objects.order_by("topic")
-    topics = Activities.objects.values_list("topic", flat=True).distinct()
+    topics= Activities.objects.values_list("topic", flat=True).distinct()
+    checked = ActivitiesForm()
+    if request.method == 'POST':
+        activity_id = request.POST.get('activity_id')
+        if activity_id:
+            a = Activities.objects.get(id=activity_id)
+            a.favorited = bool(request.POST.get('favorited'))
+            a.save()
+        return redirect('/activities')
     context = {"activity": activity, "topics": topics}
     return render(request, "activities/index.html", context)
 

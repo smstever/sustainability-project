@@ -1,19 +1,21 @@
 <h1>Activities</h1>
-<input type="search" placeholder="Find Activity"><button type="submit">Search</button>
-{% for t in topics %}
-    <h3>{{ t }}</h3>
-    {% for a in activity %}        
-        {% if a.topic == t %}
-	    <ul>
-                <li>
-		    {{ a.title }}
-		    {% if a.favorited %}
-		        <input type="checkbox" checked="checked">
-    		    {% else %}
-		        <input type="checkbox">
-  		    {% endif %}
-		</li>
-            </ul>
-        {% endif %}
-    {% endfor %}
-{% endfor %}
+	<input type="search" placeholder="Find Activity"><button type="submit">Search</button>
+	
+	{% for t in topics %}
+	<h3>{{ t }}</h3>
+	{% for a in activity %}        
+		{% if a.topic == t %}
+			<ul>
+				<form method="POST">
+					<li>
+						{% csrf_token %}
+						{{ a.title }}
+						<input type="hidden" name="activity_id" value="{{ a.id }}">
+						<input type="checkbox" name="favorited" value="true" {% if a.favorited %}checked{% endif %} onchange="this.form.submit();">
+					</li>
+					</form>
+				</ul>
+			{% endif %}
+		{% endfor %}
+	{% endfor %}
+</form>
