@@ -10,8 +10,13 @@ from .forms import ActivitiesForm
 #   (https://stackoverflow.com/questions/55237205/how-to-get-all-values-for-a-certain-field-in-django-orm)
 def index(request):
     activity = Activities.objects.order_by("topic")
+    search = request.GET.get('search', '')
+    if search:
+        activity = activity.filter(title__icontains=search)
+
     topics= Activities.objects.values_list("topic", flat=True).distinct()
     checked = ActivitiesForm()
+    
     if request.method == 'POST':
         activity_id = request.POST.get('activity_id')
         if activity_id:
@@ -19,7 +24,7 @@ def index(request):
             a.favorited = bool(request.POST.get('favorited'))
             a.save()
         return redirect('/activities')
-    context = {"activity": activity, "topics": topics}
+    context = {"activity": activity, "topics": topics, "search": search}
     return render(request, "activities/index.html", context)
 
 

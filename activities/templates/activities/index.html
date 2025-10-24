@@ -1,5 +1,26 @@
+<ul>
+{% if not request.user.is_authenticated %}
+	<li><a href="{% url 'login' %}">Login</a></li>
+	<li><a href="{% url 'home' %}">Home</a></li>
+{% else %}
+	<li><a href="{% url 'profiles:profile_detail' request.user.username %}">My Profile</a></li>
+
+	{% if request.user.is_staff %}
+		<li><a href="{% url 'profiles:profile_list' %}">All Profiles</a></li>
+	{% endif %}
+{% endif %}
+{%  if request.user.is_authenticated %}
+	<li><a href="{% url 'home' %}">Home</a></li>
+	<li><a href="{% url 'activities:my_fave' %}">My Favorite Activities</a></li>
+	<li><a href="{% url 'signout' %}">Logout</a></li>
+{% endif %}
+</ul>
+<hr>
 <h1>Activities</h1>
-	<input type="search" placeholder="Find Activity"><button type="submit">Search</button>
+	<form method="GET">
+		{% csrf_token %}
+		<input type="search" name="search" placeholder="Find Activity" value="{{ search }}"><button type="submit">Search</button>
+	</form>
 	
 	{% for t in topics %}
 	<h3>{{ t }}</h3>

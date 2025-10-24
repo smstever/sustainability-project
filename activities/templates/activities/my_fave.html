@@ -1,3 +1,22 @@
+<ul>
+{% if not request.user.is_authenticated %}
+	<li><a href="{% url 'login' %}">Login</a></li>
+    <li><a href="{% url 'home' %}">Home</a></li>
+    <li><a href="{% url 'activities:index' %}">Activities Search</a></li>
+{% else %}
+	<li><a href="{% url 'profiles:profile_detail' request.user.username %}">My Profile</a></li>
+
+	{% if request.user.is_staff %}
+		<li><a href="{% url 'profiles:profile_list' %}">All Profiles</a></li>
+	{% endif %}
+{% endif %}
+{%  if request.user.is_authenticated %}
+    <li><a href="{% url 'home' %}">Home</a></li>
+    <li><a href="{% url 'activities:index' %}">Activities Search</a></li>
+	<li><a href="{% url 'signout' %}">Logout</a></li>
+{% endif %}
+</ul>
+<hr>
 <h1>My Favorite Activities</h1>
 {% if favorites %}
     {% for t in topics %}
