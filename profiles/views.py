@@ -11,12 +11,22 @@ def profile_detail(request, username):
 
 def profile_edit(request):
     user_profile, created = UserProfile.objects.get_or_create(user=request.user)
+    show_delete_confirm = False
 
     if request.method == 'POST':
-        user_profile.name = request.POST.get('name', user_profile.name)
-        user_profile.bio = request.POST.get('bio', user_profile.bio)
-        user_profile.interests = request.POST.get('interests', user_profile.interests)
-        user_profile.save()
-        return redirect('profiles:profile_detail', username=request.user.username)
+        if 'delete_account' in request.POST:
+            show_delete_confirm = True
+        elif 'confirm_delete' in request.POST:
+            request.user.delete()
+            return redirect('home')
+        elif 'cancel_delete' in request.POST:
+            show_delete_confirm = False
+        else:
+            user_profile.name = request.POST.get('name', user_profile.name)
+            user_profile.bio = request.POST.get('bio', user_profile.bio)
+            user_profile.interests = request.POST.get('interests', user_profile.interests)
+            user_profile.save()
+            return redirect('profiles:profile_detail', username=request.user.username)
+        return render(request, 'profiles/profile_edit.html', {'user_profile': user_profile, 'show_delete_confirm' : show_delete_confirm})
 
     return render(request, 'profiles/profile_edit.html', {'user_profile': user_profile})

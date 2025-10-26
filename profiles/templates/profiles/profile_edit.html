@@ -6,6 +6,15 @@
 <body>
   <h1>Edit Your Profile</h1>
 
+  {% if show_delete_confirm %}
+    <h3>Are you sure you want to delete your account?</h3>
+    <form method="POST">
+        {% csrf_token %}
+        <button type="submit" name="confirm_delete">Yes, delete my account</button>
+        <button type="submit" name="cancel_delete">No, go back</button>
+    </form>
+
+  {% else %}
   <form method="POST">
     {% csrf_token %}
     <label>Name:</label><br>
@@ -19,6 +28,13 @@
 
     <button type="submit">Save Changes</button>
   </form>
+  <br>
+  <form method="POST">
+    {% csrf_token %}
+    <button type="submit" name="delete_account" style="color:red;">Delete Account</button>
+  </form>
+  <br>
+  {% endif %}
 
   <a href="{% url 'home' %}">← Back to Home</a>
 </body>
