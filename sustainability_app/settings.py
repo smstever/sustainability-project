@@ -37,7 +37,7 @@ ALLOWED_HOSTS = ['*'] if 'DYNO' in os.environ else ['localhost', '127.0.0.1']
 INSTALLED_APPS = [
     'login.apps.LoginConfig',
     'activities.apps.ActivitiesConfig',
-    'profiles',
+    'profiles.apps.ProfilesConfig',
     'home',
     'django.contrib.admin',
     'django.contrib.auth',
