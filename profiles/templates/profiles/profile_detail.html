@@ -10,7 +10,7 @@
   <p><strong>Interests:</strong> {{ user.interests }}</p>
 
   {% if request.user.username == user.user.username %}
-    <a href="{% url 'profiles:profile_edit' %}">Edit My Profile</a> |
+    <a href="{% url 'profiles:profile_edit' %}">Edit My Profile</a><br>
   {% endif %}
 
   <a href="{% url 'home' %}">← Back to Home</a>
