@@ -26,4 +26,5 @@ urlpatterns = [
     path('login/', include('login.urls')),
     path('activities/', include('activities.urls')),
     path("onboarding/", include("onboarding.urls")),
+    path("messages/", include("messaging.urls")),
 ]
