@@ -14,21 +14,19 @@ class UserProfile(models.Model):
     def __str__(self):
         return self.user.username
 
-    @receiver(post_save, sender=User)
-    def create_or_update_user_profile(sender, instance, created, **kwargs):
-        from .models import UserProfile
-
-        if created:
-            UserProfile.objects.create(
-                user=instance,
-                username=instance.username,
-                name=instance.get_full_name() or instance.username
-            )
-        else:
-            UserProfile.objects.get_or_create(
-                user=instance,
-                defaults={
-                    "username": instance.username,
-                    "name": instance.get_full_name() or instance.username
-                },
-            )
+@receiver(post_save, sender=User)
+def create_or_update_user_profile(sender, instance, created, **kwargs):
+    if created:
+        UserProfile.objects.create(
+            user=instance,
+            username=instance.username,
+            name=instance.get_full_name() or instance.username
+        )
+    else:
+        UserProfile.objects.get_or_create(
+            user=instance,
+            defaults={
+                "username": instance.username,
+                "name": instance.get_full_name() or instance.username
+            },
+        )
