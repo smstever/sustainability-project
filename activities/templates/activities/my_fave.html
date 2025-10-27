@@ -1,22 +1,25 @@
-<ul>
-{% if not request.user.is_authenticated %}
-	<li><a href="{% url 'login' %}">Login</a></li>
-    <li><a href="{% url 'home' %}">Home</a></li>
-    <li><a href="{% url 'activities:index' %}">Activities Search</a></li>
-{% else %}
-	<li><a href="{% url 'profiles:profile_detail' request.user.username %}">My Profile</a></li>
+<div>
+    <ul>
+    {% if not request.user.is_authenticated %}
+        <li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'login' %}">Login</a></li>
+        <li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'home' %}">Home</a></li>
+        <li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'activities:index' %}">Activities Search</a></li>
+    {% else %}
+        <li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'profiles:profile_detail' request.user.username %}">My Profile</a></li>
 
-	{% if request.user.is_staff %}
-		<li><a href="{% url 'profiles:profile_list' %}">All Profiles</a></li>
-	{% endif %}
-{% endif %}
-{%  if request.user.is_authenticated %}
-    <li><a href="{% url 'home' %}">Home</a></li>
-    <li><a href="{% url 'activities:index' %}">Activities Search</a></li>
-	<li><a href="{% url 'signout' %}">Logout</a></li>
-{% endif %}
-</ul>
+        {% if request.user.is_staff %}
+            <li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'profiles:profile_list' %}">All Profiles</a></li>
+        {% endif %}
+    {% endif %}
+    {%  if request.user.is_authenticated %}
+        <li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'home' %}">Home</a></li>
+        <li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'activities:index' %}">Activities Search</a></li>
+        <li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'signout' %}">Logout</a></li>
+    {% endif %}
+    </ul>
+</div>
 <hr>
+
 <h1>My Favorite Activities</h1>
 {% if favorites %}
     {% for t in topics %}
@@ -24,7 +27,7 @@
         {% for a in favorites %}        
             {% if a.topic == t %}
 	        <ul>
-                    <li>{{ a.title }}</li>
+                    <li><a style="text-decoration: none; color: black;" href="{% url 'activities:input_data' %}?activity_id={{ a.id }}">{{ a.title }}</a></li>
                 </ul>
             {% endif %}
         {% endfor %}
