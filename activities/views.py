@@ -27,16 +27,16 @@ def index(request):
     context = {"activity": activity, "topics": topics, "search": search}
     return render(request, "activities/index.html", context)
 
-# Source / AI Citation
-# Description: Adapted for Postgres DB to add and retrieve data
-# Source: Adapted from Stack Overflow post "How to pass the dynamic variable in the raw sql query using django mysql?"
-#   (https://stackoverflow.com/questions/52166447/how-to-pass-the-dynamic-variable-in-raw-sql-query-using-django-mysql) 
 def my_fave(request):
     favorites = Activities.objects.filter(favorited=True)
     topics = favorites.values_list("topic", flat=True).distinct()
     context = {"favorites": favorites, "topics": topics}
     return render(request, "activities/my_fave.html", context)
 
+# Source / AI Citation
+# Description: Adapted for Postgres DB to add and retrieve data
+# Source: Adapted from Stack Overflow post "How to pass the dynamic variable in the raw sql query using django mysql?"
+#   (https://stackoverflow.com/questions/52166447/how-to-pass-the-dynamic-variable-in-raw-sql-query-using-django-mysql) 
 def input_data(request):
     activity_id = request.GET.get('activity_id')
     user_id = request.user.id
