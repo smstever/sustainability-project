@@ -1,0 +1,56 @@
+<div>
+	<ul>
+	{% if not request.user.is_authenticated %}
+		<li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'login' %}">Login</a></li>
+		<li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'home' %}">Home</a></li>
+        <li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'activities:index' %}">Activities Search</a></li>
+	{% else %}
+		<li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'profiles:profile_detail' request.user.username %}">My Profile</a></li>
+
+		{% if request.user.is_staff %}
+			<li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'profiles:profile_list' %}">All Profiles</a></li>
+		{% endif %}
+	{% endif %}
+	{%  if request.user.is_authenticated %}
+		<li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'home' %}">Home</a></li>
+        <li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'activities:index' %}">Activities Search</a></li>
+		<li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'activities:my_fave' %}">My Favorite Activities</a></li>
+		<li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'signout' %}">Logout</a></li>
+	{% endif %}
+	</ul>
+</div>
+<hr>
+
+<!DOCTYPE html>
+<html lang="en">
+    {% for a in activity %}
+        <h1>{{ a.topic }}: {{ a.title }}</h1>
+    {% endfor %}
+
+    <form method="POST">
+		{% csrf_token %}
+		<input type="number" step="any" name="input" placeholder="Enter Numeric Value" value="{{ input }}"><input style="width:350px;" type="text" name="description" placeholder="Enter Metric or other Description" value="{{ description }}"><button type="submit">Submit</button>
+	</form>
+    {% if error %}
+    <p>{{ error }}</p>
+    {% endif %}
+
+    <div>
+        <h3>Previously Logged</h3>
+        <form method="POST">
+            {% csrf_token %}
+            {% if prev_logged %}
+                {% for l in prev_logged %} 
+                    <p>            
+                        <input type="checkbox" name="remove_ids" value="{{ l.id }}">
+                        <a style="text-decoration: none; color: black;" href="{% url 'activities:edit_data' %}?entry_id={{ l.id }}">{{ l.time_logged | date:'Y-m-d H:i'}}: {{ l.input }} - {{ l.description }}</a>
+                    </p>
+                {% endfor %}
+            {% else %}
+                <p>No data logged yet</p>
+            {% endif %}
+            <button type="submit">Delete</button>
+            <p>Delete checked inputs permanently</p>
+        </form>
+    </div>
+</html>
