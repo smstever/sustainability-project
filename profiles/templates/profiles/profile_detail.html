@@ -9,6 +9,7 @@
 
   <p><strong>Bio:</strong> {{ user.bio }}</p>
   <p><strong>Interests:</strong> {{ user.interests }}</p>
+  <p><a href="{% url 'messaging:chat' username=user.user.username %}">Chat</a></p>
 
   {% if request.user.username == user.user.username %}
     <a href="{% url 'profiles:profile_edit' %}">Edit My Profile</a><br>
