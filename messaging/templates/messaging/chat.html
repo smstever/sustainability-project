@@ -7,14 +7,55 @@
 </head>
 <body>
   <h1>{{ user }}</h1>
-  <ul>
+  <ul id="messages">
     {% for msg in messages %}
       <li>{{ msg }}</li>
     {% endfor %}
   </ul>
-  <form>
-    <input type="text"></input>
-    <button type="submit">Send</button>
+  <form id="chat-form">
+    <input type="text" id="message-input" placeholder="Type a message..." required/>
+    <input type="submit" value="Send"/>
   </form>
+
+  <script>
+    const form = document.getElementById('chat-form');
+    const input = document.getElementById('message-input');
+    const messagesList = document.getElementById('messages');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const message = input.value.trim();
+      if (!message) return;
+
+      const csrfToken = '{{ csrf_token }}';
+
+      const response = await fetch("{% url 'messaging:send' %}", {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'X-CSRFToken': csrfToken
+        },
+        body: new URLSearchParams({
+          target_user: '{{ user }}', // username of chat partner
+          message: message
+        })
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        messagesList.innerHTML = '';
+        data.messages.forEach(msg => {
+          const li = document.createElement('li');
+          li.textContent = msg;
+          messagesList.appendChild(li);
+        });
+        input.value = '';
+        input.focus();
+      } else {
+        alert('Failed to send message');
+      }
+    });
+  </script>
 </body>
 </html>
