@@ -35,3 +35,18 @@ def get_chat(user, target_user):
 
   conversation, created = Conversations.objects.get_or_create(participants=sorted([user, target_user]))
   return conversation.messages
+
+def send_message(user, target_user, message):
+  print("send called")
+  if not User.objects.filter(username=user).exists():
+        return None
+  if not User.objects.filter(username=target_user).exists():
+      return None
+  conversation, created = Conversations.objects.get_or_create(
+      participants=sorted([user, target_user])
+  )
+  conversation.messages.append(f"{user}: {message}")
+  conversation.save()
+  print(f"Saved messages: {conversation.messages}")
+
+  return conversation.messages

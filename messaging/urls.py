@@ -5,5 +5,6 @@ app_name = 'messaging'
 
 urlpatterns = [
     path('', views.messages, name='messages'),
-    path('<str:username>/', views.chat, name='chat'),
+    path('send/', views.send, name='send'),
+    path('<str:username>/', views.chat, name='chat')
 ]
