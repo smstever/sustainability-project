@@ -1,12 +1,30 @@
-from django.shortcuts import render, HttpResponse, get_object_or_404
+from django.shortcuts import render, HttpResponse, get_object_or_404, redirect
 from django.http import JsonResponse
 from django.utils import timezone
 from django.contrib.auth.models import User
+from django.contrib import messages
 from .models import *
 
 def messages(request):
-  users = get_chat_users(request.user.username)
-  return render(request, 'messaging/messages.html', {"users": users})
+  conversations = Conversations.objects.filter(participants__contains=[request.user.username])
+  conversation_data = []
+  
+  for convo in conversations:
+    # Check if user has left or deleted this conversation
+    settings = ConversationSettings.objects.filter(conversation=convo, user=request.user).first()
+    if settings and (settings.left_at or settings.deleted_at):
+      continue
+      
+    # Get the other participant
+    for participant in convo.participants:
+      if participant != request.user.username:
+        conversation_data.append({
+          'username': participant,
+          'conversation_id': convo.id
+        })
+        break
+  
+  return render(request, 'messaging/messages.html', {"conversations": conversation_data})
 
 def chat(request, username):
   chat_history = get_chat(request.user.username, username)
@@ -59,7 +77,8 @@ def delete_conversation(request, conversation_id):
   )
   settings.deleted_at = timezone.now()
   settings.save()
-  return JsonResponse({"success": True})
+  messages.success(request, 'Conversation deleted successfully')
+  return redirect('messaging:messages')
 
 def block_user(request, username):
   target_user = get_object_or_404(User, username=username)
