@@ -4,12 +4,61 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Messages</title>
+  <style>
+    .conversation-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+    }
+    .conversation-link {
+      text-decoration: none;
+      color: black;
+      flex-grow: 1;
+    }
+    .delete-button {
+      background: none;
+      border: none;
+      color: #999;
+      cursor: pointer;
+      font-size: 16px;
+      padding: 5px;
+    }
+    .delete-button:hover {
+      color: #666;
+    }
+    .messages {
+      list-style: none;
+      padding: 0;
+    }
+    .messages li {
+      margin: 0;
+    }
+  </style>
 </head>
 <body>
   <h1>Messages</h1>
-  <ul>
-    {% for user in users %}
-      <li><a href="{% url 'messaging:chat' username=user %}">{{ user }}</a></li>
+  
+  {% if messages %}
+    <div class="alert alert-success">
+      {% for message in messages %}
+        {{ message }}
+      {% endfor %}
+    </div>
+  {% endif %}
+  
+  <ul class="messages">
+    {% for conv in conversations %}
+      <li>
+        <div class="conversation-row">
+          <a href="{% url 'messaging:chat' username=conv.username %}" class="conversation-link">{{ conv.username }}</a>
+          <form method="post" action="{% url 'messaging:delete_conversation' conv.conversation_id %}" style="display: inline;">
+            {% csrf_token %}
+            <button type="submit" class="delete-button" onclick="return confirm('Delete this conversation?')">🗑️</button>
+          </form>
+        </div>
+      </li>
     {% endfor %}
   </ul>
   <h3>Start a conversation</h3>
