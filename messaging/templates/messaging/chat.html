@@ -4,9 +4,42 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Chat with {{ user }}</title>
+  <style>
+    .conversation-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .conversation-options {
+      display: flex;
+      gap: 10px;
+    }
+    .option-button {
+      background-color: #f0f0f0;
+      border: 1px solid #ccc;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 12px;
+      border-radius: 3px;
+    }
+    .option-button:hover {
+      background-color: #e0e0e0;
+    }
+  </style>
 </head>
 <body>
-  <h1>{{ user }}</h1>
+  <div class="conversation-header">
+    <h1>{{ user }}</h1>
+    {% if conversation_id %}
+    <div class="conversation-options">
+      <button class="option-button" onclick="muteConversation()">Mute / Unmute</button>
+      <button class="option-button" onclick="leaveConversation()">Leave</button>
+      <button class="option-button" onclick="deleteConversation()">Delete</button>
+      <button class="option-button" onclick="blockUser()">Block</button>
+    </div>
+    {% endif %}
+  </div>
   <ul id="messages">
     {% for msg in messages %}
       <li>{{ msg }}</li>
@@ -21,6 +54,52 @@
     const form = document.getElementById('chat-form');
     const input = document.getElementById('message-input');
     const messagesList = document.getElementById('messages');
+
+
+    async function makeRequest(url, method = 'POST') {
+      const csrfToken = '{{ csrf_token }}';
+      const response = await fetch(url, {
+        method: method,
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'X-CSRFToken': csrfToken
+        }
+      });
+      return response.json();
+    }
+
+    async function muteConversation() {
+      const data = await makeRequest('{% url "messaging:mute_conversation" conversation_id %}');
+      alert(data.muted ? 'Conversation muted' : 'Conversation unmuted');
+    }
+
+    async function leaveConversation() {
+      const data = await makeRequest('{% url "messaging:leave_conversation" conversation_id %}');
+      if (data.success) {
+        alert('Left conversation');
+        window.location.href = '{% url "messaging:messages" %}';
+      }
+    }
+
+    async function deleteConversation() {
+      const data = await makeRequest('{% url "messaging:delete_conversation" conversation_id %}');
+      if (data.success) {
+        alert('Conversation deleted');
+        window.location.href = '{% url "messaging:messages" %}';
+      }
+    }
+
+    async function blockUser() {
+      if (confirm('Are you sure you want to block {{ user }}?')) {
+        const data = await makeRequest('{% url "messaging:block_user" user %}');
+        if (data.success) {
+          alert('User blocked');
+          window.location.href = '{% url "messaging:messages" %}';
+        } else {
+          alert(data.error || 'Failed to block user');
+        }
+      }
+    }
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
