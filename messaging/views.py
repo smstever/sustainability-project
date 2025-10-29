@@ -3,6 +3,7 @@ from django.http import JsonResponse
 from django.utils import timezone
 from django.contrib.auth.models import User
 from django.contrib import messages as django_messages
+from django.contrib.auth.decorators import login_required
 from .models import *
 
 def messages(request):
@@ -27,6 +28,14 @@ def chat(request, username):
   # Get conversation ID
   conversation = Conversations.objects.filter(participants__contains=[request.user.username, username]).first()
   conversation_id = conversation.id if conversation else None
+  
+  # Mark notifications as read for this conversation
+  if conversation_id:
+    Notification.objects.filter(
+      user=request.user,
+      conversation_id=conversation_id,
+      is_read=False
+    ).update(is_read=True)
   
   return render(request, 'messaging/chat.html', {
     "user": username, 
@@ -88,3 +97,19 @@ def block_user(request, username):
     blocked=target_user
   )
   return JsonResponse({"success": True, "created": created})
+
+@login_required
+def unread_count(request):
+  count = Notification.objects.filter(user=request.user, is_read=False).count()
+  return JsonResponse({"count": count})
+
+@login_required
+def mark_read(request):
+  conversation_id = request.GET.get('conversation_id')
+  if conversation_id:
+    Notification.objects.filter(
+      user=request.user, 
+      conversation_id=conversation_id, 
+      is_read=False
+    ).update(is_read=True)
+  return JsonResponse({"success": True})

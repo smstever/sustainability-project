@@ -11,4 +11,6 @@ urlpatterns = [
     path('<int:conversation_id>/leave/', views.leave_conversation, name='leave_conversation'),
     path('<int:conversation_id>/delete/', views.delete_conversation, name='delete_conversation'),
     path('block/<str:username>/', views.block_user, name='block_user'),
+    path('notifications/unread-count/', views.unread_count, name='unread_count'),
+    path('notifications/mark-read/', views.mark_read, name='mark_read'),
 ]
