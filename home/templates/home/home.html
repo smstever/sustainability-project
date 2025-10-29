@@ -3,9 +3,34 @@
 <head>
     <meta charset="UTF-8">
     <title>Home</title>
+    <style>
+        .notification-bell {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #ff4444;
+            color: white;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 1000;
+        }
+        .notification-bell.hidden {
+            display: none;
+        }
+    </style>
 </head>
 <body>
     {% if request.user.is_authenticated %}
+    <div id="notification-bell" class="notification-bell">
+        <span id="notification-count">0</span>
+    </div>
     <h1>
       Welcome, {{ request.user.first_name|default:request.user.username }}! ({{ role }})
     </h1>
@@ -30,5 +55,29 @@
         <li><a href="{% url 'signout' %}">Logout</a></li>
     {% endif %}
     </ul>
+
+    {% if request.user.is_authenticated %}
+    <script>
+        const notificationUrl = '{% url "messaging:unread_count" %}';
+        const messagesUrl = '{% url "messaging:messages" %}';
+        
+        function updateNotificationCount() {
+            fetch(notificationUrl)
+                .then(response => response.json())
+                .then(data => {
+                    const count = document.getElementById('notification-count');
+                    count.textContent = data.count;
+                })
+                .catch(error => console.log('Error fetching notifications:', error));
+        }
+
+        document.getElementById('notification-bell').addEventListener('click', function() {
+            window.location.href = messagesUrl;
+        });
+
+        updateNotificationCount();
+        setInterval(updateNotificationCount, 10000);
+    </script>
+    {% endif %}
 </body>
 </html>

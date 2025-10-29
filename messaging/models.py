@@ -1,6 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import User
 from django.contrib.postgres.fields import ArrayField
+import json
 
 class Conversations(models.Model):
   participants = ArrayField(
@@ -59,6 +60,18 @@ def send_message(user, target_user, message):
   conversation.save()
   print(f"Saved messages: {conversation.messages}")
 
+  # Create notification for recipient
+  target_user_obj = User.objects.get(username=target_user)
+  settings = ConversationSettings.objects.filter(conversation=conversation, user=target_user_obj).first()
+  
+  if not settings or not settings.muted:
+    Notification.objects.create(
+      user=target_user_obj,
+      kind='message',
+      conversation=conversation,
+      payload=json.dumps({'from': user})
+    )
+
   return conversation.messages
 
 class ConversationSettings(models.Model):
@@ -84,3 +97,20 @@ class Block(models.Model):
 
   def __str__(self):
     return f"{self.blocker.username} blocked {self.blocked.username}"
+
+class Notification(models.Model):
+  user = models.ForeignKey(User, on_delete=models.CASCADE)
+  kind = models.CharField(max_length=50, default='message')
+  conversation = models.ForeignKey(Conversations, on_delete=models.CASCADE)
+  payload = models.TextField()  # JSON string
+  is_read = models.BooleanField(default=False)
+  created_at = models.DateTimeField(auto_now_add=True)
+
+  def __str__(self):
+    return f"{self.user.username} - {self.kind}"
+
+  def get_payload(self):
+    return json.loads(self.payload)
+
+  def set_payload(self, data):
+    self.payload = json.dumps(data)
