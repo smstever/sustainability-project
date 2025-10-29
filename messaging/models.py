@@ -22,9 +22,14 @@ def get_chat_users(user):
   conversations = Conversations.objects.filter(participants__contains=[user])
   partners = set()
   for convo in conversations:
-      for participant in convo.participants:
-          if participant != user:
-              partners.add(participant)
+    # Check if user has left or deleted this conversation
+    settings = ConversationSettings.objects.filter(conversation=convo, user__username=user).first()
+    if settings and (settings.left_at or settings.deleted_at):
+      continue
+      
+    for participant in convo.participants:
+      if participant != user:
+        partners.add(participant)
   return list(partners)
 
 def get_chat(user, target_user):
@@ -42,6 +47,11 @@ def send_message(user, target_user, message):
         return None
   if not User.objects.filter(username=target_user).exists():
       return None
+  
+  # Check if user is blocked
+  if Block.objects.filter(blocker__username=target_user, blocked__username=user).exists():
+      return None
+  
   conversation, created = Conversations.objects.get_or_create(
       participants=sorted([user, target_user])
   )
@@ -50,3 +60,27 @@ def send_message(user, target_user, message):
   print(f"Saved messages: {conversation.messages}")
 
   return conversation.messages
+
+class ConversationSettings(models.Model):
+  conversation = models.ForeignKey(Conversations, on_delete=models.CASCADE)
+  user = models.ForeignKey(User, on_delete=models.CASCADE)
+  muted = models.BooleanField(default=False)
+  left_at = models.DateTimeField(null=True, blank=True)
+  deleted_at = models.DateTimeField(null=True, blank=True)
+
+  class Meta:
+    unique_together = ('conversation', 'user')
+
+  def __str__(self):
+    return f"{self.user.username} - {self.conversation}"
+
+class Block(models.Model):
+  blocker = models.ForeignKey(User, on_delete=models.CASCADE, related_name='blocked_users')
+  blocked = models.ForeignKey(User, on_delete=models.CASCADE, related_name='blocked_by')
+  created_at = models.DateTimeField(auto_now_add=True)
+
+  class Meta:
+    unique_together = ('blocker', 'blocked')
+
+  def __str__(self):
+    return f"{self.blocker.username} blocked {self.blocked.username}"
