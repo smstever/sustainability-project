@@ -1,41 +1,45 @@
-<ul>
-{% if not request.user.is_authenticated %}
-	<li><a href="{% url 'login' %}">Login</a></li>
-	<li><a href="{% url 'home' %}">Home</a></li>
-{% else %}
-	<li><a href="{% url 'profiles:profile_detail' request.user.username %}">My Profile</a></li>
+<div>
+	<ul>
+	{% if not request.user.is_authenticated %}
+		<li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'login' %}">Login</a></li>
+		<li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'home' %}">Home</a></li>
+	{% else %}
+		<li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'profiles:profile_detail' request.user.username %}">My Profile</a></li>
 
-	{% if request.user.is_staff %}
-		<li><a href="{% url 'profiles:profile_list' %}">All Profiles</a></li>
+		{% if request.user.is_staff %}
+			<li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'profiles:profile_list' %}">All Profiles</a></li>
+		{% endif %}
 	{% endif %}
-{% endif %}
-{%  if request.user.is_authenticated %}
-	<li><a href="{% url 'home' %}">Home</a></li>
-	<li><a href="{% url 'activities:my_fave' %}">My Favorite Activities</a></li>
-	<li><a href="{% url 'signout' %}">Logout</a></li>
-{% endif %}
-</ul>
+	{%  if request.user.is_authenticated %}
+		<li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'home' %}">Home</a></li>
+		<li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'activities:my_fave' %}">My Favorite Activities</a></li>
+		<li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'signout' %}">Logout</a></li>
+	{% endif %}
+	</ul>
+</div>
 <hr>
+
 <h1>Activities</h1>
 	<form method="GET">
 		{% csrf_token %}
 		<input type="search" name="search" placeholder="Find Activity" value="{{ search }}"><button type="submit">Search</button>
 	</form>
 	
+	<p style="font-size:smaller;">Click Activity to Input Data</p>
 	{% for t in topics %}
 	<h3>{{ t }}</h3>
 	{% for a in activity %}        
 		{% if a.topic == t %}
 			<ul>
-				<form method="POST">
-					<li>
+				<li>	
+					<a style="text-decoration: none; color: black;" href="{% url 'activities:input_data' %}?activity_id={{ a.id }}">{{ a.title }}</a>
+					<form method="POST">
 						{% csrf_token %}
-						{{ a.title }}
 						<input type="hidden" name="activity_id" value="{{ a.id }}">
 						<input type="checkbox" name="favorited" value="true" {% if a.favorited %}checked{% endif %} onchange="this.form.submit();">
-					</li>
 					</form>
-				</ul>
+				</li>		
+			</ul>
 			{% endif %}
 		{% endfor %}
 	{% endfor %}
