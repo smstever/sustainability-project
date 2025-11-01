@@ -50,7 +50,11 @@ def send_message(user, target_user, message):
       return None
   
   # Check if user is blocked
-  if Block.objects.filter(blocker__username=target_user, blocked__username=user).exists():
+  if Block.objects.filter(
+    models.Q(blocker__username=user, blocked__username=target_user)
+    | models.Q(blocker__username=target_user, blocked__username=user)
+  ).exists():
+      print(f"Message blocked between {user} and {target_user}")
       return None
   
   conversation, created = Conversations.objects.get_or_create(
