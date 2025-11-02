@@ -15,7 +15,7 @@
     </form>
 
   {% else %}
-  <form method="POST">
+  <form method="POST" enctype="multipart/form-data">
     {% csrf_token %}
     <label>Name:</label><br>
     <input type="text" name="name" value="{{ user_profile.name }}"><br><br>
@@ -26,16 +26,24 @@
     <label>Interests:</label><br>
     <textarea name="interests" rows="3" cols="40">{{ user_profile.interests }}</textarea><br><br>
 
+    <label>Profile Picture:</label><br>
+    <input type="file" name="profile_picture"><br><br>
+
+    {% if user_profile.profile_picture %}
+      <img src="{{ user_profile.display_picture_url }}" width="150" height="150" alt="Current picture">
+    {% endif %}
+
     <button type="submit">Save Changes</button>
   </form>
+
   <br>
   <form method="POST">
     {% csrf_token %}
     <button type="submit" name="delete_account" style="color:red;">Delete Account</button>
   </form>
-  <br>
   {% endif %}
 
+  <br>
   <a href="{% url 'home' %}">← Back to Home</a>
 </body>
 </html>
