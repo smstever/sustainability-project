@@ -25,8 +25,16 @@ def profile_edit(request):
             user_profile.name = request.POST.get('name', user_profile.name)
             user_profile.bio = request.POST.get('bio', user_profile.bio)
             user_profile.interests = request.POST.get('interests', user_profile.interests)
+
+            if 'profile_picture' in request.FILES:
+                user_profile.profile_picture = request.FILES['profile_picture']
+
             user_profile.save()
             return redirect('profiles:profile_detail', username=request.user.username)
-        return render(request, 'profiles/profile_edit.html', {'user_profile': user_profile, 'show_delete_confirm' : show_delete_confirm})
+
+        return render(request, 'profiles/profile_edit.html', {
+            'user_profile': user_profile,
+            'show_delete_confirm': show_delete_confirm
+        })
 
     return render(request, 'profiles/profile_edit.html', {'user_profile': user_profile})
