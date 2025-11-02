@@ -29,10 +29,6 @@
     <label>Profile Picture:</label><br>
     <input type="file" name="profile_picture"><br><br>
 
-    {% if user_profile.profile_picture %}
-      <img src="{{ user_profile.display_picture_url }}" width="150" height="150" alt="Current picture">
-    {% endif %}
-
     <button type="submit">Save Changes</button>
   </form>
 
