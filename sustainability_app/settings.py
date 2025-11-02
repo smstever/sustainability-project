@@ -39,7 +39,6 @@ INSTALLED_APPS = [
     'activities.apps.ActivitiesConfig',
     'profiles.apps.ProfilesConfig',
     'messaging.apps.MessagingConfig',
-    'profiles',
     'home',
     'django.contrib.admin',
     'django.contrib.auth',
