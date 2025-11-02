@@ -58,6 +58,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'sustainability_app.middleware.LoginRequiredMiddleware',
+    'sustainability_app.middleware.SuspendedUserMiddleware',
 ]
 
 ROOT_URLCONF = 'sustainability_app.urls'

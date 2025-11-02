@@ -16,7 +16,7 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
-from home.views import home
+from home.views import home, suspended, suspend_user, reinstate_user
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -26,4 +26,7 @@ urlpatterns = [
     path('login/', include('login.urls')),
     path('activities/', include('activities.urls')),
     path("onboarding/", include("onboarding.urls")),
+    path('suspended/', suspended, name='suspended'),
+    path('admin-actions/suspend/<str:username>/', suspend_user, name='suspend_user'),
+    path('admin-actions/reinstate/<str:username>/', reinstate_user, name='reinstate_user'),
 ]
