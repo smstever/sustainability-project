@@ -229,7 +229,7 @@
             <div class="welcome">
                 {% if request.user.is_authenticated %}
                     <div>
-                        <h1>Welcome, {{ request.user.first_name|default:request.user.username }} 👋</h1>
+                        <h1>Welcome, {{ user.name }} 👋</h1>
                         <p class="muted">You're signed in as <strong>{{ role }}</strong>.</p>
                     </div>
                 {% else %}
