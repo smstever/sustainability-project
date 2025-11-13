@@ -14,6 +14,8 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+from django.conf import settings
+from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import path, include
 from home.views import home, suspended, suspend_user, reinstate_user
@@ -29,4 +31,8 @@ urlpatterns = [
     path('suspended/', suspended, name='suspended'),
     path('admin-actions/suspend/<str:username>/', suspend_user, name='suspend_user'),
     path('admin-actions/reinstate/<str:username>/', reinstate_user, name='reinstate_user'),
+    path("messages/", include("messaging.urls")),
 ]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
