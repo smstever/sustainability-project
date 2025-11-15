@@ -191,25 +191,12 @@
     <div id="notification-bell" class="notification-bell">
         <span id="notification-count">0</span>
     </div>
-    <h1>
-      Welcome, {{ request.user.first_name|default:request.user.username }}! ({{ role }})
-    </h1>
-    {% else %}
-        <h1>Welcome!</h1>
-    {% endif %}
-    <ul>
-    {% if not request.user.is_authenticated %}
-        <li><a href="{% url 'login' %}">Login</a></li>
-        <li><a href="{% url 'activities:index' %}">Activities Search</a></li>
-    {% else %}
-        <li><a href="{% url 'profiles:profile_detail' request.user.username %}">My Profile</a></li>
-
     <main class="layout">
         <section class="main-card">
             <div class="welcome">
                 {% if request.user.is_authenticated %}
                     <div>
-                        <h1>Welcome, {{ user.name }} 👋</h1>
+                        <h1>Welcome, {{ request.user.first_name|default:request.user.username }} 👋</h1>
                         <p class="muted">You're signed in as <strong>{{ role }}</strong>.</p>
                     </div>
                 {% else %}
@@ -270,12 +257,6 @@
             </div>
         </aside>
     </main>
-        {% if request.user.is_staff %}
-            <li><a href="{% url 'profiles:profile_list' %}">All Profiles</a></li>
-        {% endif %}
-    {% endif %}
-    {%  if request.user.is_authenticated %}
-        <li><a href="{% url 'messaging:messages' %}">Messages</a></li>
     {% endif %}
     </ul>
 
