@@ -60,7 +60,6 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'sustainability_app.middleware.LoginRequiredMiddleware',
-    'sustainability_app.middleware.NavbarMiddleware',
     'sustainability_app.middleware.SuspendedUserMiddleware',
 ]
 
@@ -69,13 +68,14 @@ ROOT_URLCONF = 'sustainability_app.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': ['sustainability_app/templates'],
+        'DIRS': [BASE_DIR / 'sustainability_app/templates', BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                "home.context_processors.user_role",
             ],
         },
     },

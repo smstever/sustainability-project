@@ -1,41 +1,145 @@
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-..." crossorigin="anonymous">
+<style>
+  :root {
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --text: #1f2937;
+      --muted: #6b7280;
+      --radius: 14px;
+  }
+  .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #ffffffdd;
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(0,0,0,0.04);
+      padding: 14px 5vw;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+  }
+  .brand {
+      font-weight: 700;
+      font-size: 1.05rem;
+      display: flex;
+      gap: .4rem;
+      align-items: center;
+  }
+  .badge {
+      background: var(--accent-soft);
+      color: #1d4ed8;
+      padding: 2px 10px;
+      border-radius: 9999px;
+      font-size: .7rem;
+  }
+  .nav-links a {
+      margin-left: 14px;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: .9rem;
+  }
+  .nav-links a:hover {
+      color: var(--text);
+  }
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark px-3">
-  <a class="navbar-brand" href="{% url 'home' %}">Sustainability App</a>
+  /* Highlight active page */
+  .nav-links a.active {
+      color: var(--accent);
+      font-weight: 600;
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 3px;
+  }
 
-  <div class="collapse navbar-collapse" id="navbarNav">
-    <ul class="navbar-nav me-auto">
-      <li class="nav-item">
-        <a class="nav-link" href="{% url 'home' %}">Home</a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" href="{% url 'activities:index' %}">Activities</a>
-      </li>
+  .notification-bell {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #ff4444;
+      color: white;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      z-index: 1000;
+  }
+</style>
+
+<header class="topbar">
+  <div class="brand">
+      <span>🏡 Sustainability Portal</span>
       {% if request.user.is_authenticated %}
-        <li class="nav-item">
-          <a class="nav-link" href="{% url 'activities:my_fave' %}">My Favorites</a>
-        </li>
-        {% if request.user.is_staff %}
-          <li class="nav-item">
-            <a class="nav-link" href="{% url 'profiles:profile_list' %}">All Profiles</a>
-          </li>
-        {% endif %}
+          <span class="badge">{{ role }}</span>
       {% endif %}
-    </ul>
-
-    <ul class="navbar-nav ms-auto">
-      {% if request.user.is_authenticated %}
-        <li class="nav-item">
-          <a class="nav-link" href="{% url 'profiles:profile_detail' request.user.username %}">My Profile</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link text-danger" href="{% url 'signout' %}">Logout</a>
-        </li>
-      {% else %}
-        <li class="nav-item">
-          <a class="nav-link" href="{% url 'login' %}">Login</a>
-        </li>
-      {% endif %}
-    </ul>
   </div>
-</nav>
+
+  <nav class="nav-links">
+      <a href="{% url 'home' %}"
+        class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+        Home
+      </a>
+      <a href="{% url 'activities:index' %}"
+         class="{% if request.resolver_match.url_name == 'index' %}active{% endif %}">
+         Activities
+      </a>
+
+      {% if request.user.is_authenticated %}
+          <a href="{% url 'activities:my_fave' %}"
+             class="{% if request.resolver_match.url_name == 'my_fave' %}active{% endif %}">
+             My Favorites
+          </a>
+
+          <a href="{% url 'messaging:messages' %}"
+             class="{% if request.resolver_match.url_name == 'messages' %}active{% endif %}">
+             Messages
+          </a>
+
+          {% if request.user.is_staff %}
+              <a href="{% url 'profiles:profile_list' %}"
+                 class="{% if request.resolver_match.url_name == 'profile_list' %}active{% endif %}">
+                 All Profiles
+              </a>
+          {% endif %}
+
+          <a href="{% url 'signout' %}">Logout</a>
+
+      {% else %}
+          <a href="{% url 'login' %}"
+             class="{% if request.resolver_match.url_name == 'login' %}active{% endif %}">
+             Login
+          </a>
+      {% endif %}
+  </nav>
+</header>
+
+{% if request.user.is_authenticated %}
+<div id="notification-bell" class="notification-bell">
+  <span id="notification-count">0</span>
+</div>
+
+<script>
+  const notificationUrl = "{% url 'messaging:unread_count' %}";
+  const messagesUrl = "{% url 'messaging:messages' %}";
+
+  function updateNotificationCount() {
+      fetch(notificationUrl)
+          .then(r => r.json())
+          .then(data => {
+              document.getElementById('notification-count').textContent = data.count;
+          });
+  }
+
+  document.getElementById('notification-bell').onclick = () => {
+      window.location.href = messagesUrl;
+  };
+
+  updateNotificationCount();
+  setInterval(updateNotificationCount, 10000);
+</script>
+{% endif %}
