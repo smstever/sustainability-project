@@ -3,7 +3,6 @@ from django.dispatch import receiver
 from django.contrib.auth.models import User as AuthUser
 from .models import UserProfile
 
-
 @receiver(post_save, sender=AuthUser)
 def create_or_update_user_profile(sender, instance, created, **kwargs):
     if created:

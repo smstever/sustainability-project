@@ -1,4 +1,6 @@
 from django.shortcuts import redirect
+from django.urls import reverse
+
 from django.core.exceptions import PermissionDenied
 from django.template.loader import render_to_string
 from django.utils.deprecation import MiddlewareMixin
@@ -54,3 +56,28 @@ class NavbarMiddleware(MiddlewareMixin):
                 print("NavbarMiddleware error:", e)
 
         return response
+class SuspendedUserMiddleware:
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        path = request.path
+
+        # let these through
+        allowed_prefixes = (
+            "/login/",
+            "/logout/",
+            "/suspended/",
+            "/admin/",
+            "/accounts/",
+            "/static/",
+            "/media/",
+        )
+        if any(path.startswith(p) for p in allowed_prefixes):
+            return self.get_response(request)
+
+        user = request.user
+        if user.is_authenticated and user.groups.filter(name="Suspended").exists():
+            return redirect(reverse("suspended"))
+
+        return self.get_response(request)
