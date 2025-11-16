@@ -64,6 +64,9 @@ def get_auth_url(request):
   return authorization_url
 
 def handle_google_response(request):
+  if 'error' in request.GET:
+      return redirect('home')
+  
   redirect_uri = JS_ORIGIN + '/login/google_callback'
   flow = create_flow(redirect_uri)
   flow.fetch_token(authorization_response=request.build_absolute_uri())
