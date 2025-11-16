@@ -5,127 +5,876 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Messages</title>
   <style>
-    .notification-bell {
-      position: fixed;
-      top: 20px;
-      right: 20px;
-      background: #ff4444;
-      color: white;
-      border-radius: 50%;
-      width: 30px;
-      height: 30px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      font-weight: bold;
-      cursor: pointer;
-      z-index: 1000;
+    :root {
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --text: #1f2937;
+      --muted: #6b7280;
+      --radius: 14px;
     }
-    .notification-bell.hidden {
-      display: none;
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #e5edff 0%, #f3f4f6 50%, #f3f4f6 100%);
+      color: var(--text);
+
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .layout {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px 5vw;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+      gap: 20px;
+      align-items: stretch;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 22px 24px 26px;
+      box-shadow: 0 18px 35px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .page-header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+    .pill {
+      background: var(--accent-soft);
+      color: #1d4ed8;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .muted {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    /* Flash messages */
+    .flash-messages {
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .success-message {
+      background: #dcfce7;
+      color: #166534;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      border: 1px solid #bbf7d0;
+    }
+
+    /* LEFT: conversations list + start chat */
+    .conversations-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      margin-top: 4px;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .conversation-list-wrapper {
+      flex: 1;
+      min-height: 0;
+      border-radius: 12px;
+      border: 1px solid #e5e7eb;
+      overflow: hidden;
+      background: #f9fafb;
+    }
+
+    .conversation-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      max-height: 100%;
+      overflow-y: auto;
     }
     .conversation-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px;
-      border-bottom: 1px solid #eee;
+      padding: 10px 12px;
+      border-bottom: 1px solid #e5e7eb;
+      background: #f9fafb;
+      transition: background 0.1s ease;
     }
-    .delete-btn {
-      background: #ff4444;
-      color: white;
+    .conversation-item:last-child {
+      border-bottom: none;
+    }
+    .conversation-item:hover {
+      background: #eef2ff;
+    }
+
+    .conversation-link {
       border: none;
-      padding: 5px 10px;
+      background: transparent;
+      padding: 0;
+      margin: 0;
       cursor: pointer;
-      border-radius: 3px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #111827;
+      text-align: left;
+    }
+
+    .delete-btn {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      padding: 5px 9px;
+      cursor: pointer;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
     .delete-btn:hover {
-      background: #cc0000;
+      background: #fecaca;
     }
-    .success-message {
-      background: #d4edda;
-      color: #155724;
-      padding: 10px;
-      margin: 10px 0;
-      border: 1px solid #c3e6cb;
-      border-radius: 3px;
+
+    .start-chat-card {
+      padding-top: 12px;
+      border-top: 1px dashed #e5e7eb;
+    }
+    #start-chat-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    #start-chat-form input[type="text"] {
+      flex: 1;
+      min-width: 160px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      font-size: 0.9rem;
+    }
+    #start-chat-form input[type="submit"] {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: none;
+      background: var(--accent);
+      color: white;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    #start-chat-form input[type="submit"]:hover {
+      filter: brightness(0.95);
+    }
+
+    /* RIGHT: chat pane */
+    .conversation-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .conversation-header h2 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .menu-button {
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 999px;
+    }
+    .menu-button:hover {
+      background: #e5e7eb;
+    }
+    .dropdown {
+      position: relative;
+      display: inline-block;
+    }
+    .dropdown-content {
+      display: none;
+      position: absolute;
+      right: 0;
+      background-color: #f9fafb;
+      min-width: 180px;
+      box-shadow: 0px 8px 16px rgba(15, 23, 42, 0.18);
+      z-index: 1;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .dropdown-content a {
+      color: #111827;
+      padding: 10px 14px;
+      text-decoration: none;
+      display: block;
+      font-size: 0.88rem;
+    }
+    .dropdown-content a:hover {
+      background-color: #eef2ff;
+    }
+    .show {
+      display: block;
+    }
+
+    .conversation-tip {
+      margin-bottom: 10px;
+    }
+
+    .chat-window {
+      flex: 1;
+      border-radius: 12px;
+      border: 1px solid #e5e7eb;
+      background: #f9fafb;
+      padding: 10px 12px;
+      overflow-y: auto;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .chat-empty-state {
+      margin: auto;
+      text-align: center;
+      max-width: 280px;
+      font-size: 0.9rem;
+    }
+    .chat-empty-state h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+    }
+
+    #messages {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.9rem;
+      flex: 1 0 auto;
+    }
+    #messages li {
+      padding: 8px 12px;
+      border-radius: 16px;
+      max-width: 75%;
+      word-wrap: break-word;
+      font-size: 0.9rem;
+    }
+    #messages li.own {
+      margin-left: auto;
+      background: #3b82f6;
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+    #messages li.other {
+      margin-right: auto;
+      background: #e5e7eb;
+      color: #1f2937;
+      border-bottom-left-radius: 4px;
+    }
+
+    #chat-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    #message-input {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      font-size: 0.9rem;
+    }
+    #chat-form input[type="submit"] {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: none;
+      background: var(--accent);
+      color: white;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    #chat-form input[type="submit"]:hover {
+      filter: brightness(0.95);
+    }
+
+    @media (max-width: 880px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
 <body>
-  <div id="notification-bell" class="notification-bell">
-    <span id="notification-count">0</span>
-  </div>
-  <h1>Messages</h1>
-  
-  {% if messages %}
-    {% for message in messages %}
-      <div class="success-message">{{ message }}</div>
-    {% endfor %}
-  {% endif %}
-  
-  <ul>
-    {% for conv in conversations %}
-      <li class="conversation-item">
-        <a href="{% url 'messaging:chat' username=conv.username %}">{{ conv.username }}</a>
-        <button class="delete-btn" onclick="deleteConversation({{ conv.conversation_id }})">🗑️</button>
-      </li>
-    {% endfor %}
-  </ul>
-  <h3>Start a conversation</h3>
-  <form id="start-chat-form">
-    <input type="text" id="username-input" placeholder="Enter username" required/>
-    <input type="submit" value="Chat"/>
-  </form>
+  {% include "partials/navbar.html" %}
+
+  <main class="layout">
+    <!-- LEFT: conversations -->
+    <section class="card">
+      <div class="page-header">
+        <h1>Messages</h1>
+        <span class="pill">Conversations</span>
+      </div>
+
+      {% if messages %}
+        <div class="flash-messages">
+          {% for message in messages %}
+            <div class="success-message">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="conversations-body">
+        <div class="conversation-list-wrapper">
+          {% if conversations %}
+            <ul class="conversation-list" id="conversation-list">
+              {% for conv in conversations %}
+                <li class="conversation-item">
+                  <button
+                    class="conversation-link"
+                    type="button"
+                    data-username="{{ conv.username }}"
+                    data-conversation-id="{{ conv.conversation_id }}"
+                    data-url="{% url 'messaging:chat' username=conv.username %}">
+                    {{ conv.username }}
+                  </button>
+                  <button
+                    class="delete-btn"
+                    type="button"
+                    onclick="deleteConversationById({{ conv.conversation_id }})">
+                    🗑️
+                  </button>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <div style="padding: 12px;">
+              <p class="muted">You don't have any conversations yet.</p>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="start-chat-card">
+          <h3 style="margin: 0 0 4px; font-size: 1rem;">Start a conversation</h3>
+          <p class="muted" style="margin: 0 0 8px;">
+            Enter a username to open a new chat.
+          </p>
+          <form id="start-chat-form">
+            <input type="text" id="username-input" placeholder="Enter username" required/>
+            <input type="submit" value="Chat"/>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: chat panel -->
+    <section
+      class="card"
+      id="chat-card"
+      data-conversation-id="{{ conversation_id|default:'' }}"
+      data-username="{{ user|default:'' }}"
+    >
+      <div class="conversation-header">
+        <div>
+          <h2 id="chat-username">
+            {% if user %}
+              {{ user }}
+            {% else %}
+              {% if conversations %}
+                Select a user
+              {% else %}
+                Start a chat
+              {% endif %}
+            {% endif %}
+          </h2>
+          <span class="pill" id="chat-pill">
+            {% if user %}
+              Direct chat
+            {% else %}
+              {% if conversations %}
+                No chat selected
+              {% else %}
+                No conversations yet
+              {% endif %}
+            {% endif %}
+          </span>
+        </div>
+
+        <div class="dropdown" id="chat-menu-wrapper" style="{% if not conversation_id %}display: none;{% endif %}">
+          <button class="menu-button" type="button" onclick="toggleDropdown()">⋯</button>
+          <div id="dropdown-content" class="dropdown-content">
+            <a href="#" onclick="muteCurrentConversation(); return false;">Mute / Unmute</a>
+            <a href="#" onclick="leaveCurrentConversation(); return false;">Leave conversation</a>
+            <a href="#" onclick="deleteCurrentConversation(); return false;">Delete for me</a>
+            <a href="#" id="block-toggle" data-action="block" onclick="toggleBlockUser(); return false;">Block user</a>
+          </div>
+        </div>
+      </div>
+
+      <p class="muted conversation-tip" id="chat-tip">
+        Tip: Use the ⋯ menu to mute, leave, delete, or block this conversation.
+      </p>
+
+      <div class="chat-window">
+        <div id="chat-empty-state" class="chat-empty-state">
+          {% if user %}
+            {% if chat_messages %}
+            {% else %}
+              <h3>No messages yet</h3>
+              <p class="muted">Say hi 👋 to start the conversation.</p>
+            {% endif %}
+          {% else %}
+            {% if conversations %}
+              <h3>Select a user</h3>
+              <p class="muted">Select someone on the left to start chatting.</p>
+            {% else %}
+              <h3>Start a chat</h3>
+              <p class="muted">Input a name on the left to start a chat!</p>
+            {% endif %}
+          {% endif %}
+        </div>
+
+        <ul id="messages">
+          {% if chat_messages %}
+            {% for msg in chat_messages %}
+              <li>{{ msg }}</li>
+            {% endfor %}
+          {% endif %}
+        </ul>
+      </div>
+
+      <form id="chat-form" {% if not user %}style="display:none;"{% endif %}>
+        <input type="text" id="message-input" placeholder="Type a message..." required/>
+        <input type="submit" value="Send"/>
+      </form>
+
+      {% if not user %}
+        <p class="muted" id="chat-placeholder-text" style="margin-top: 4px;">
+          Select a user or start a new conversation to send messages.
+        </p>
+      {% else %}
+        <p class="muted" id="chat-placeholder-text" style="margin-top: 4px; display:none;">
+        </p>
+      {% endif %}
+    </section>
+  </main>
 
   <script>
-    function updateNotificationCount() {
-      fetch('{% url "messaging:unread_count" %}')
-        .then(response => response.json())
-        .then(data => {
-          const bell = document.getElementById('notification-bell');
-          const count = document.getElementById('notification-count');
-          
-          count.textContent = data.count;
-        })
-        .catch(error => console.log('Error fetching notifications:', error));
+    const currentUser = "{{ request.user.username }}";
+
+    const chatCard = document.getElementById('chat-card');
+    const messagesList = document.getElementById('messages');
+    const chatUsernameEl = document.getElementById('chat-username');
+    const chatPillEl = document.getElementById('chat-pill');
+    const chatMenuWrapper = document.getElementById('chat-menu-wrapper');
+    const chatEmptyState = document.getElementById('chat-empty-state');
+    const chatForm = document.getElementById('chat-form');
+    const messageInput = document.getElementById('message-input');
+    const chatPlaceholderText = document.getElementById('chat-placeholder-text');
+    const chatWindow = document.querySelector('.chat-window');
+
+    function toggleDropdown() {
+      const menu = document.getElementById('dropdown-content');
+      if (menu) {
+        menu.classList.toggle('show');
+      }
     }
 
-    // Poll every 10 seconds
-    updateNotificationCount();
-    setInterval(updateNotificationCount, 10000);
+    window.onclick = function(event) {
+      if (!event.target.matches('.menu-button')) {
+        const dropdowns = document.getElementsByClassName('dropdown-content');
+        for (let i = 0; i < dropdowns.length; i++) {
+          const openDropdown = dropdowns[i];
+          if (openDropdown.classList.contains('show')) {
+            openDropdown.classList.remove('show');
+          }
+        }
+      }
+    };
 
-    function deleteConversation(conversationId) {
+    async function makeRequest(url, method = 'POST') {
+      const csrfToken = '{{ csrf_token }}';
+      const response = await fetch(url, {
+        method: method,
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'X-CSRFToken': csrfToken
+        }
+      });
+      return response.json();
+    }
+
+    function getCurrentConversationId() {
+      return chatCard.getAttribute('data-conversation-id');
+    }
+    function getCurrentUsername() {
+      return chatCard.getAttribute('data-username');
+    }
+
+    async function muteCurrentConversation() {
+      const convId = getCurrentConversationId();
+      if (!convId) return;
+      const url = `{% url 'messaging:mute_conversation' 0 %}`.replace('/0/', '/' + convId + '/');
+      const data = await makeRequest(url);
+      alert(data.muted ? 'Conversation muted' : 'Conversation unmuted');
+      toggleDropdown();
+    }
+
+    async function leaveCurrentConversation() {
+      const convId = getCurrentConversationId();
+      if (!convId) return;
+      const url = `{% url 'messaging:leave_conversation' 0 %}`.replace('/0/', '/' + convId + '/');
+      const data = await makeRequest(url);
+      if (data.success) {
+        alert('Left conversation');
+        window.location.href = '{% url "messaging:messages" %}';
+      }
+    }
+
+    async function deleteCurrentConversation() {
+      const convId = getCurrentConversationId();
+      if (!convId) return;
+      const url = `{% url 'messaging:delete_conversation' 0 %}`.replace('/0/', '/' + convId + '/');
+      const data = await makeRequest(url);
+      if (data.success) {
+        alert('Conversation deleted');
+        window.location.href = '{% url "messaging:messages" %}';
+      }
+    }
+
+    function updateBlockMenu(isBlocked) {
+      const link = document.getElementById('block-toggle');
+      if (!link) return;
+
+      if (isBlocked) {
+        link.textContent = "Unblock user";
+        link.dataset.action = "unblock";
+      } else {
+        link.textContent = "Block user";
+        link.dataset.action = "block";
+      }
+    }
+    async function toggleBlockUser() {
+      const username = getCurrentUsername();
+      const link = document.getElementById('block-toggle');
+      if (!username || !link) return;
+
+      const action = link.dataset.action || "block";
+
+      let url;
+      if (action === "block") {
+        url = `{% url 'messaging:block_user' 'dummy' %}`.replace('dummy', encodeURIComponent(username));
+      } else {
+        url = `{% url 'messaging:unblock_user' 'dummy' %}`.replace('dummy', encodeURIComponent(username));
+      }
+
+      const data = await makeRequest(url);
+
+      if (data.success) {
+        // Flip the menu label
+        updateBlockMenu(action === "block");
+      } else {
+        alert(data.error || "Failed");
+      }
+
+      toggleDropdown();
+    }
+
+    async function blockCurrentUser() {
+      const username = getCurrentUsername();
+      if (!username) return;
+      if (confirm('Are you sure you want to block ' + username + '?')) {
+        const url = `{% url 'messaging:block_user' 'dummy' %}`.replace('dummy', encodeURIComponent(username));
+        const data = await makeRequest(url);
+        if (data.success) {
+          alert('User blocked');
+          window.location.href = '{% url "messaging:messages" %}';
+        } else {
+          alert(data.error || 'Failed to block user');
+        }
+      }
+      toggleDropdown();
+    }
+    async function unblockCurrentUser() {
+      const username = getCurrentUsername();
+      if (!username) return;
+      if (confirm('Are you sure you want to unblock ' + username + '?')) {
+        const url = `{% url 'messaging:unblock_user' 'dummy' %}`.replace('dummy', encodeURIComponent(username));
+        const data = await makeRequest(url);
+        if (data.success) {
+          alert('User unblocked');
+          window.location.href = '{% url "messaging:messages" %}';
+        } else {
+          alert(data.error || 'Failed to unblock user');
+        }
+      }
+      toggleDropdown();
+    }
+
+    function styleExistingMessages() {
+      if (!messagesList) return;
+
+      Array.from(messagesList.children).forEach(li => {
+        const raw = li.textContent || '';
+        const { sender, text } = parseRawMessage(raw);
+        li.textContent = text;
+        li.classList.remove('own', 'other');
+        if (sender === currentUser) {
+          li.classList.add('own');
+        } else {
+          li.classList.add('other');
+        }
+      });
+      scrollChatToBottom();
+      if (messagesList.children.length > 0 && chatEmptyState) {
+        chatEmptyState.style.display = 'none';
+      }
+    }
+
+    function parseRawMessage(raw) {
+      if (!raw) {
+        return { sender: null, text: "" };
+      }
+
+      const idx = raw.indexOf(':');
+      if (idx === -1) {
+        // No "username: " prefix found
+        return { sender: null, text: raw };
+      }
+
+      const sender = raw.slice(0, idx);
+      const text = raw.slice(idx + 1).trim();
+
+      return { sender, text };
+    }
+
+    function renderMessages(rawMessages) {
+        if (!messagesList) return;
+        messagesList.innerHTML = '';
+        rawMessages.forEach(raw => {
+          const { sender, text } = parseRawMessage(raw);
+          const li = document.createElement('li');
+          li.textContent = text;
+          if (sender === currentUser) {
+            li.classList.add('own');
+          } else {
+            li.classList.add('other');
+          }
+          messagesList.appendChild(li);
+        });
+        scrollChatToBottom();
+        if (chatEmptyState) {
+          if (rawMessages.length === 0) {
+            chatEmptyState.innerHTML = `
+              <h3>No messages yet</h3>
+              <p class="muted">Say hi 👋 to start the conversation.</p>
+            `;
+            chatEmptyState.style.display = 'block';
+          } else {
+            chatEmptyState.style.display = 'none';
+          }
+        }
+      }
+
+    async function loadConversation(username, url) {
+      if (!username || !url) return;
+
+      try {
+        const response = await fetch(url, {
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Accept': 'application/json'
+          }
+        });
+
+        if (!response.ok) {
+          alert('Failed to load conversation');
+          return;
+        }
+
+        const data = await response.json();
+        const convId = data.conversation_id;
+        const msgs = data.messages || [];
+
+        chatCard.setAttribute('data-conversation-id', convId || '');
+        chatCard.setAttribute('data-username', username);
+
+        chatUsernameEl.textContent = username;
+        chatPillEl.textContent = 'Direct chat';
+
+        if (chatMenuWrapper) {
+          chatMenuWrapper.style.display = convId ? 'block' : 'none';
+        }
+        if (chatPlaceholderText) {
+          chatPlaceholderText.style.display = 'none';
+        }
+        if (chatForm) {
+          chatForm.style.display = 'flex';
+        }
+        if (convId) {
+          ensureConversationInList(username, convId);
+        }
+        renderMessages(msgs);
+        if ("is_blocked" in data) {
+          updateBlockMenu(data.is_blocked);
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Error loading conversation');
+      }
+    }
+
+    const conversationList = document.getElementById('conversation-list');
+    if (conversationList) {
+      conversationList.addEventListener('click', (event) => {
+        const btn = event.target.closest('.conversation-link');
+        if (!btn) return;
+        const username = btn.dataset.username;
+        const url = btn.dataset.url;
+        loadConversation(username, url);
+      });
+    }
+
+    const startChatForm = document.getElementById('start-chat-form');
+    if (startChatForm) {
+      startChatForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        const username = document.getElementById('username-input').value.trim();
+        if (!username) return;
+
+        const base = `{% url 'messaging:chat' username='__USERNAME__' %}`;
+        const url = base.replace('__USERNAME__', encodeURIComponent(username));
+        loadConversation(username, url);
+      });
+    }
+
+    if (chatForm) {
+      chatForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const message = messageInput.value.trim();
+        const targetUser = getCurrentUsername();
+        if (!message || !targetUser) return;
+
+        const csrfToken = '{{ csrf_token }}';
+        const response = await fetch("{% url 'messaging:send' %}", {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-CSRFToken': csrfToken
+          },
+          body: new URLSearchParams({
+            target_user: targetUser,
+            message: message
+          })
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          renderMessages(data.messages);
+          messageInput.value = '';
+          messageInput.focus();
+          scrollChatToBottom();
+        } else {
+          alert('Failed to send message');
+        }
+      });
+    }
+
+    function deleteConversationById(conversationId) {
       if (confirm('Are you sure you want to delete this conversation?')) {
         const form = document.createElement('form');
         form.method = 'POST';
         form.action = `/messages/${conversationId}/delete/`;
-        
-        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
-        if (csrfToken) {
-          form.appendChild(csrfToken.cloneNode());
-        } else {
-          const csrfInput = document.createElement('input');
-          csrfInput.type = 'hidden';
-          csrfInput.name = 'csrfmiddlewaretoken';
-          csrfInput.value = '{{ csrf_token }}';
-          form.appendChild(csrfInput);
-        }
-        
+
+        const csrfInput = document.createElement('input');
+        csrfInput.type = 'hidden';
+        csrfInput.name = 'csrfmiddlewaretoken';
+        csrfInput.value = '{{ csrf_token }}';
+        form.appendChild(csrfInput);
+
         document.body.appendChild(form);
         form.submit();
       }
     }
+    function scrollChatToBottom() {
+      if (!chatWindow) return;
+      chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+    function ensureConversationInList(username, conversationId) {
+      const list = document.getElementById('conversation-list');
+      if (!list) return;
 
-    const form = document.getElementById('start-chat-form');
-    form.addEventListener('submit', function(event) {
-      event.preventDefault();
-      const username = document.getElementById('username-input').value.trim();
-      if (username) {
-        window.location.href = `/messages/${encodeURIComponent(username)}/`;
+      const existingBtn = list.querySelector(
+        `.conversation-link[data-username="${username}"]`
+      );
+
+      if (existingBtn) {
+        existingBtn.dataset.conversationId = conversationId;
+        return;
       }
-    });
+
+      const li = document.createElement('li');
+      li.className = 'conversation-item';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'conversation-link';
+      btn.dataset.username = username;
+      btn.dataset.conversationId = conversationId;
+
+      const base = `{% url 'messaging:chat' username='__USERNAME__' %}`;
+      btn.dataset.url = base.replace('__USERNAME__', encodeURIComponent(username));
+      btn.textContent = username;
+
+      const deleteBtn = document.createElement('button');
+      deleteBtn.type = 'button';
+      deleteBtn.className = 'delete-btn';
+      deleteBtn.textContent = '🗑️';
+      deleteBtn.addEventListener('click', () => deleteConversationById(conversationId));
+
+      li.appendChild(btn);
+      li.appendChild(deleteBtn);
+      list.appendChild(li);
+    }
+
+    styleExistingMessages();
   </script>
 </body>
 </html>
