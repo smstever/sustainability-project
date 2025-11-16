@@ -15,6 +15,7 @@
 		<li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'home' %}">Home</a></li>
         <li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'activities:index' %}">Activities Search</a></li>
 		<li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'activities:my_fave' %}">My Favorite Activities</a></li>
+        <li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'activities:data_summary' %}">Data Summary</a></li>
 		<li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'signout' %}">Logout</a></li>
 	{% endif %}
 	</ul>
@@ -29,7 +30,7 @@
 
     <form method="POST">
 		{% csrf_token %}
-		<input type="number" step="any" name="input" placeholder="Enter Numeric Value" value="{{ input }}"><input style="width:350px;" type="text" name="description" placeholder="Enter Metric or other Description" value="{{ description }}"><button type="submit">Submit</button>
+		<input type="number" min="0" step="any" name="input" placeholder="Enter Numeric Value" value="{{ input }}"><input style="width:350px;" type="text" name="description" placeholder="Enter Metric or other Description" value="{{ description }}"><button type="submit">Submit</button>
 	</form>
     {% if error %}
     <p>{{ error }}</p>
@@ -37,6 +38,28 @@
 
     <div>
         <h3>Previously Logged</h3>
+        <form method="POST">
+            {% csrf_token %}
+            <input type="radio" name="time" value="all" id="all"><label for="all">All Data</label>
+            <input type="radio" name="time" value="day" id="day"><label for="day">Today</label>
+            <input type="radio" name="time" value="week" id="week"><label for="week">This Week</label>
+            <input type="radio" name="time" value="month" id="month"><input type="month" name="specified_month" id="specified_month" min="{{ joined }}"><label for="month">Month</label>
+
+            <script>
+                document.getElementById("{{ selected }}").checked = true;
+                if ("{{ specified }}")
+                {
+                    document.getElementById("specified_month").value = "{{ specified }}";
+                }
+                else 
+                {
+                    document.getElementById("specified_month").value = "{{ current_month }}";
+                }
+            </script>
+
+            <button type="submit">Filter</button>
+        </form>
+        
         <form method="POST">
             {% csrf_token %}
             {% if prev_logged %}

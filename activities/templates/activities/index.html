@@ -13,6 +13,7 @@
 	{%  if request.user.is_authenticated %}
 		<li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'home' %}">Home</a></li>
 		<li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'activities:my_fave' %}">My Favorite Activities</a></li>
+		<li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'activities:data_summary' %}">Data Summary</a></li>
 		<li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'signout' %}">Logout</a></li>
 	{% endif %}
 	</ul>

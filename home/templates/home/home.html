@@ -26,6 +26,7 @@
     {%  if request.user.is_authenticated %}
         <li><a href="{% url 'activities:index' %}">Activities Search</a></li>
         <li><a href="{% url 'activities:my_fave' %}">My Favorite Activities</a></li>
+        <li><a href="{% url 'activities:data_summary' %}">Data Summary</a></li>
         <li><a href="{% url 'signout' %}">Logout</a></li>
     {% endif %}
     </ul>
