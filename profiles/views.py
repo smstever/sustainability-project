@@ -29,6 +29,11 @@ def profile_edit(request):
             if 'profile_picture' in request.FILES:
                 user_profile.profile_picture = request.FILES['profile_picture']
 
+            user_profile.notify_messages = 'notify_messages' in request.POST
+            user_profile.notify_event_updates = 'notify_event_updates' in request.POST
+            user_profile.notify_mentions = 'notify_mentions' in request.POST
+            user_profile.notify_other = 'notify_other' in request.POST
+
             user_profile.save()
             return redirect('profiles:profile_detail', username=request.user.username)
 

@@ -29,6 +29,16 @@
     <label>Profile Picture:</label><br>
     <input type="file" name="profile_picture"><br><br>
 
+    <h3>Notification Preferences</h3>
+    <input type="checkbox" name="notify_messages" {% if user_profile.notify_messages %}checked{% endif %}>
+    <label>Message notifications</label><br>
+    <input type="checkbox" name="notify_event_updates" {% if user_profile.notify_event_updates %}checked{% endif %}>
+    <label>Event update notifications</label><br>
+    <input type="checkbox" name="notify_mentions" {% if user_profile.notify_mentions %}checked{% endif %}>
+    <label>Mention notifications</label><br>
+    <input type="checkbox" name="notify_other" {% if user_profile.notify_other %}checked{% endif %}>
+    <label>Other activity notifications</label><br><br>
+
     <button type="submit">Save Changes</button>
   </form>
 

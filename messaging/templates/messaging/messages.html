@@ -5,6 +5,130 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Messages</title>
   <style>
+    :root {
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --text: #1f2937;
+      --muted: #6b7280;
+      --radius: 14px;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #e5edff 0%, #f3f4f6 50%, #f3f4f6 100%);
+      color: var(--text);
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #ffffffdd;
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(0,0,0,0.04);
+      padding: 14px 5vw;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+    }
+    .nav-links a {
+      margin-left: 14px;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .nav-links a:hover {
+      color: var(--text);
+    }
+    .layout {
+      max-width: 1100px;
+      margin: 30px auto 50px;
+      padding: 0 5vw;
+    }
+    .main-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 22px 24px 26px;
+      box-shadow: 0 18px 35px rgba(15, 23, 42, 0.05);
+    }
+    .conversation-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid #eee;
+    }
+    .conversation-item:last-child {
+      border-bottom: none;
+    }
+    .conversation-item a {
+      text-decoration: none;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    .conversation-item a:hover {
+      color: var(--accent);
+    }
+    .delete-btn {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      padding: 6px 12px;
+      cursor: pointer;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+    .delete-btn:hover {
+      background: #fecaca;
+    }
+    .success-message {
+      background: #d4edda;
+      color: #155724;
+      padding: 12px;
+      margin-bottom: 16px;
+      border: 1px solid #c3e6cb;
+      border-radius: 8px;
+    }
+    .section-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: var(--muted);
+    }
+    .start-chat-form {
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid #eee;
+    }
+    .start-chat-form input[type="text"] {
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      width: 200px;
+      margin-right: 8px;
+    }
+    .start-chat-form input[type="submit"] {
+      padding: 8px 16px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .start-chat-form input[type="submit"]:hover {
+      background: #1d4ed8;
+    }
     .notification-bell {
       position: fixed;
       top: 20px;
@@ -25,60 +149,73 @@
     .notification-bell.hidden {
       display: none;
     }
-    .conversation-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px;
-      border-bottom: 1px solid #eee;
-    }
-    .delete-btn {
-      background: #ff4444;
-      color: white;
-      border: none;
-      padding: 5px 10px;
-      cursor: pointer;
-      border-radius: 3px;
-    }
-    .delete-btn:hover {
-      background: #cc0000;
-    }
-    .success-message {
-      background: #d4edda;
-      color: #155724;
-      padding: 10px;
-      margin: 10px 0;
-      border: 1px solid #c3e6cb;
-      border-radius: 3px;
+    @media (max-width: 880px) {
+      .topbar {
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .nav-links {
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
     }
   </style>
 </head>
 <body>
+  <header class="topbar">
+    <div class="brand">
+      <span>💬 Messages</span>
+    </div>
+    <nav class="nav-links">
+      <a href="{% url 'home' %}">Home</a>
+      <a href="{% url 'activities:index' %}">Activities</a>
+      <a href="{% url 'messaging:notifications' %}">Notifications</a>
+    </nav>
+  </header>
+
+  {% if request.user.is_authenticated %}
   <div id="notification-bell" class="notification-bell">
     <span id="notification-count">0</span>
   </div>
-  <h1>Messages</h1>
-  
-  {% if messages %}
-    {% for message in messages %}
-      <div class="success-message">{{ message }}</div>
-    {% endfor %}
   {% endif %}
-  
-  <ul>
-    {% for conv in conversations %}
-      <li class="conversation-item">
-        <a href="{% url 'messaging:chat' username=conv.username %}">{{ conv.username }}</a>
-        <button class="delete-btn" onclick="deleteConversation({{ conv.conversation_id }})">🗑️</button>
-      </li>
-    {% endfor %}
-  </ul>
-  <h3>Start a conversation</h3>
-  <form id="start-chat-form">
-    <input type="text" id="username-input" placeholder="Enter username" required/>
-    <input type="submit" value="Chat"/>
-  </form>
 
+  <main class="layout">
+    <div class="main-card">
+      <h1 style="margin-top: 0; font-size: 1.35rem;">Messages</h1>
+      
+      {% if messages %}
+        {% for message in messages %}
+          <div class="success-message">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+      
+      {% if conversations %}
+        <div class="section-title">Your Conversations</div>
+        <div>
+          {% for conv in conversations %}
+            <div class="conversation-item">
+              <a href="{% url 'messaging:chat' username=conv.username %}">{{ conv.username }}</a>
+              <button class="delete-btn" onclick="deleteConversation({{ conv.conversation_id }})">🗑️ Delete</button>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p style="color: var(--muted);">No conversations yet. Start a new one below.</p>
+      {% endif %}
+
+      <div class="start-chat-form">
+        <div class="section-title">Start a conversation</div>
+        <form id="start-chat-form">
+          <input type="text" id="username-input" placeholder="Enter username" required/>
+          <input type="submit" value="Chat"/>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  {% if request.user.is_authenticated %}
   <script>
     function updateNotificationCount() {
       fetch('{% url "messaging:unread_count" %}')
@@ -88,11 +225,19 @@
           const count = document.getElementById('notification-count');
           
           count.textContent = data.count;
+          if (data.count > 0) {
+            bell.style.display = 'flex';
+          } else {
+            bell.style.display = 'none';
+          }
         })
         .catch(error => console.log('Error fetching notifications:', error));
     }
 
-    // Poll every 10 seconds
+    document.getElementById('notification-bell').addEventListener('click', function() {
+      window.location.href = '{% url "messaging:notifications" %}';
+    });
+
     updateNotificationCount();
     setInterval(updateNotificationCount, 10000);
 
@@ -127,5 +272,6 @@
       }
     });
   </script>
+  {% endif %}
 </body>
 </html>

@@ -37,6 +37,15 @@ def chat(request, username):
       is_read=False
     ).update(is_read=True)
   
+  # Mark individual notification as read if clicked
+  notification_id = request.GET.get('notification_id')
+  if notification_id:
+    Notification.objects.filter(
+      user=request.user,
+      id=notification_id,
+      is_read=False
+    ).update(is_read=True)
+  
   return render(request, 'messaging/chat.html', {
     "user": username, 
     "messages": chat_history,
@@ -113,3 +122,22 @@ def mark_read(request):
       is_read=False
     ).update(is_read=True)
   return JsonResponse({"success": True})
+
+@login_required
+def notifications(request):
+  notification_id = request.GET.get('notification_id')
+  if notification_id:
+    Notification.objects.filter(
+      user=request.user,
+      id=notification_id,
+      is_read=False
+    ).update(is_read=True)
+    return redirect('messaging:notifications')
+  
+  notifications_list = Notification.objects.filter(user=request.user).order_by('-created_at')
+  return render(request, 'messaging/notifications.html', {'notifications': notifications_list})
+
+@login_required
+def mark_all_read(request):
+  Notification.objects.filter(user=request.user, is_read=False).update(is_read=True)
+  return redirect('messaging:notifications')
