@@ -15,6 +15,7 @@
 		<li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'home' %}">Home</a></li>
         <li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'activities:index' %}">Activities Search</a></li>
 		<li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'activities:my_fave' %}">My Favorite Activities</a></li>
+        <li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'activities:data_summary' %}">Data Summary</a></li>
 		<li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'signout' %}">Logout</a></li>
 	{% endif %}
 	</ul>
@@ -35,7 +36,7 @@
          </h3>
         <form method="POST">
             {% csrf_token %}     
-            <input type="number" step="any" name="new_input" placeholder="Enter Numeric Value" value="{{ new_input }}"><input style="width:350px;" type="text" name="new_description" placeholder="Enter Metric or other Description" value="{{ new_description }}"><button type="submit">Submit</button>
+            <input type="number" min="0" step="any" name="new_input" placeholder="Enter Numeric Value" value="{{ new_input }}"><input style="width:350px;" type="text" name="new_description" placeholder="Enter Metric or other Description" value="{{ new_description }}"><button type="submit">Submit</button>
         </form>
     </div>
 

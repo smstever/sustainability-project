@@ -136,6 +136,11 @@
              My Favorites
           </a>
 
+          <a href="{% url 'activities:data_summary' %}"
+            class="{% if request.resolver_match.url_name == 'data_summary' %}active{% endif %}">
+            Data Summary
+          </a>
+
           <a href="{% url 'messaging:messages' %}"
              class="{% if request.resolver_match.url_name == 'messages' %}active{% endif %}">
              Messages
