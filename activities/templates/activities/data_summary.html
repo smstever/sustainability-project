@@ -1,41 +1,191 @@
-<div>
-	<ul>
-	{% if not request.user.is_authenticated %}
-		<li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'login' %}">Login</a></li>
-		<li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'home' %}">Home</a></li>
-        <li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'activities:index' %}">Activities Search</a></li>
-	{% else %}
-		<li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'profiles:profile_detail' request.user.username %}">My Profile</a></li>
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>Edit Activity Data</title>
+        <style>
+        :root {
+            --bg: #f3f4f6;
+            --card: #ffffff;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --accent-soft: rgba(37, 99, 235, 0.12);
+            --text: #1f2937;
+            --muted: #6b7280;
+            --radius: 14px;
+        }
 
-		{% if request.user.is_staff %}
-			<li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'profiles:profile_list' %}">All Profiles</a></li>
-		{% endif %}
-	{% endif %}
-	{%  if request.user.is_authenticated %}
-		<li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'home' %}">Home</a></li>
-        <li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'activities:index' %}">Activities Search</a></li>
-		<li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'activities:my_fave' %}">My Favorite Activities</a></li>
-		<li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'signout' %}">Logout</a></li>
-	{% endif %}
-	</ul>
-</div>
-<hr>
+        * {
+            box-sizing: border-box;
+        }
 
-<div>
-    <h1>Data Summary</h1>
-    <h2>Entried Logged Each Month: </h2>
-    {% for month, logged in calender.items %}
-        <h3>{{ month }}</h3>
-        {% if logged %}
-            {% for item in logged %}
-                <p>{{ item.activity }}: {{ item.count }} </p>
-            {% endfor %}
-        {% else %}
-            <p>No data logged</p>
-        {% endif %}
-    {% endfor %}
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top, #e5edff 0%, #f3f4f6 50%, #f3f4f6 100%);
+            color: var(--text);
+            min-height: 100vh;
+        }
 
-    <h3>Total: {{ total_logged }}</h3>
-</div>
+        /* --- NAVBAR (same as home page) --- */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #ffffffdd;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0,0,0,0.04);
+            padding: 14px 5vw;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .brand {
+            font-weight: 700;
+            font-size: 1.05rem;
+            letter-spacing: -0.01em;
+            display: flex;
+            gap: 0.4rem;
+            align-items: center;
+        }
+        .badge {
+            background: var(--accent-soft);
+            color: #1d4ed8;
+            font-size: 0.7rem;
+            padding: 2px 10px;
+            border-radius: 9999px;
+        }
+        .nav-links a {
+            margin-left: 14px;
+            text-decoration: none;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+        .nav-links a:hover {
+            color: var(--text);
+        }
+
+        /* --- PAGE CONTENT --- */
+        .page {
+            max-width: 1100px;
+            margin: 30px auto 60px;
+            padding: 0 5vw;
+        }
+
+        .page-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+		h2 {
+			margin: 0;
+            font-size: 1.25rem;
+		}
+
+        button {
+            background: var(--accent);
+            border: none;
+            color: #fff;
+            padding: 6px 14px 7px;
+            border-radius: 999px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .hint {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin: 10px 0 20px;
+        }
+
+        .month-block {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #4b5563;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 8px;
+        }
+        .activity-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 5px 7px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            box-shadow: 0 12px 20px rgba(15, 23, 42, 0.02);
+            border: 1px solid transparent;
+            transition: 0.1s ease;
+			text-decoration: none;
+            color: #111827;
+            font-weight: 500;
+        }
+
+        @media (max-width: 720px) {
+            .page-title {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+        .input-form {
+            background: #fff;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 6px 4px 14px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.04);
+            border: 1px solid rgba(37, 99, 235, 0.08);
+        }
+        .input-form input[type="number"] input[type="text"] {
+            border: none;
+            outline: none;
+            background: transparent;
+            flex: 1;
+            font-size: 0.9rem;
+        }
+    </style>
+    </head>
+
+    <body>
+        <!-- NAVBAR -->
+        {% include "partials/navbar.html" %}
+
+        <!-- MAIN PAGE -->
+        <div class="page">
+            <div class="page-title">
+				<h1>Data Summary</h1>
+			</div>
+
+			<h2>Entried Logged Each Month: </h2>
+			{% for month, logged in calender.items %}
+				<div class="month-block">
+					<h3>{{ month }}</h3>
+				</div>
+				{% if logged %}
+					{% for item in logged %}
+						<div class="activity-card">
+							<p>{{ item.activity }}: {{ item.count }} </p>
+						</div>
+						
+					{% endfor %}
+				{% else %}
+					<p>No data logged</p>
+				{% endif %}
+			{% endfor %}
+
+			<h3>Total: {{ total_logged }}</h3>
+		</div>
+	</body>
+</html>
 
 
