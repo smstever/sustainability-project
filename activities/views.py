@@ -16,21 +16,27 @@ def index(request):
         activity = activity.filter(title__icontains=search)
 
     topics= Activities.objects.values_list("topic", flat=True).distinct()
-    checked = ActivitiesForm()
-    
+    filtered = request.GET.get('filter', 'all')
+    if filtered != "all":
+        topics = topics.filter(topic=filtered)
+
     if request.method == 'POST':
         activity_id = request.POST.get('activity_id')
         if activity_id:
             a = Activities.objects.get(id=activity_id)
             a.favorited = bool(request.POST.get('favorited'))
             a.save()
-        return redirect('/activities')
+        #return redirect('/activities')
     context = {"activity": activity, "topics": topics, "search": search}
     return render(request, "activities/index.html", context)
 
 def my_fave(request):
     favorites = Activities.objects.filter(favorited=True)
     topics = favorites.values_list("topic", flat=True).distinct()
+    filtered = request.GET.get('filter', 'all')
+    if filtered != "all":
+        topics = topics.filter(topic=filtered)
+
     context = {"favorites": favorites, "topics": topics}
     return render(request, "activities/my_fave.html", context)
 
