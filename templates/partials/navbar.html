@@ -171,18 +171,25 @@
 
 <script>
   const notificationUrl = "{% url 'messaging:unread_count' %}";
-  const messagesUrl = "{% url 'messaging:messages' %}";
+  const notificationsUrl = "{% url 'messaging:notifications' %}";
 
   function updateNotificationCount() {
       fetch(notificationUrl)
           .then(r => r.json())
           .then(data => {
-              document.getElementById('notification-count').textContent = data.count;
+              const bell = document.getElementById('notification-bell');
+              const countSpan = document.getElementById('notification-count');
+              countSpan.textContent = data.count;
+              if (data.count > 0) {
+                  bell.style.display = 'flex';
+              } else {
+                  bell.style.display = 'none';
+              }
           });
   }
 
   document.getElementById('notification-bell').onclick = () => {
-      window.location.href = messagesUrl;
+      window.location.href = notificationsUrl;
   };
 
   updateNotificationCount();
