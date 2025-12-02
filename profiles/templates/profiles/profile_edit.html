@@ -234,6 +234,17 @@
       gap: 8px;
       margin-top: 12px;
     }
+
+    .error-bubble {
+        display: inline-block;
+        background-color: #EB5F5C; /* red */
+        color: #fff;
+        padding: 6px 12px;
+        border-radius: 12px;
+        font-size: 0.85rem;
+        margin-top: 4px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
   </style>
 </head>
 <body>
@@ -281,6 +292,11 @@
               <div class="form-field">
                 <label class="form-label">Profile picture</label>
                 <input type="file" name="profile_picture" class="form-file-input">
+                  {% if error %}
+                    <div class="error-bubble">
+                      {{ error }}
+                    </div>
+                  {% endif %}
                 <p class="muted">Upload a new image to change your avatar.</p>
               </div>
             </div>
