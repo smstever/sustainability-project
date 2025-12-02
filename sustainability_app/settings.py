@@ -27,7 +27,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'NO_KEY_FOUND')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True # 'DYNO' not in os.environ
+DEBUG = 'DYNO' not in os.environ
 SITE_ID = int(os.getenv("SITE_ID", "1"))
 ALLOWED_HOSTS = ['*'] if 'DYNO' in os.environ else ['localhost', '127.0.0.1']
 
@@ -68,13 +68,15 @@ ROOT_URLCONF = 'sustainability_app.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'sustainability_app/templates', BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                "home.context_processors.user_role",
+                "profiles.context_processors.nav_profile",
             ],
         },
     },

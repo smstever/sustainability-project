@@ -12,6 +12,7 @@ def profile_detail(request, username):
 def profile_edit(request):
     user_profile, created = UserProfile.objects.get_or_create(user=request.user)
     show_delete_confirm = False
+    error = None
 
     if request.method == 'POST':
         if 'delete_account' in request.POST:
@@ -27,19 +28,21 @@ def profile_edit(request):
             user_profile.interests = request.POST.get('interests', user_profile.interests)
 
             if 'profile_picture' in request.FILES:
-                user_profile.profile_picture = request.FILES['profile_picture']
+                picture = request.FILES['profile_picture']
 
-            user_profile.notify_messages = 'notify_messages' in request.POST
-            user_profile.notify_event_updates = 'notify_event_updates' in request.POST
-            user_profile.notify_mentions = 'notify_mentions' in request.POST
-            user_profile.notify_other = 'notify_other' in request.POST
+                if not picture.content_type.startswith("image/"):
+                    error = "Only image files are allowed."
+                else:
+                    user_profile.profile_picture = picture
 
-            user_profile.save()
-            return redirect('profiles:profile_detail', username=request.user.username)
+            if not error:
+                user_profile.save()
+                return redirect('profiles:profile_detail', username=request.user.username)
 
         return render(request, 'profiles/profile_edit.html', {
             'user_profile': user_profile,
-            'show_delete_confirm': show_delete_confirm
+            'show_delete_confirm': show_delete_confirm,
+            'error': error,
         })
 
     return render(request, 'profiles/profile_edit.html', {'user_profile': user_profile})

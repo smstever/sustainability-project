@@ -103,7 +103,7 @@
             flex: 1;
             font-size: 0.9rem;
         }
-        .search-bar button {
+        button {
             background: var(--accent);
             border: none;
             color: #fff;
@@ -174,32 +174,22 @@
                 flex-wrap: wrap;
             }
         }
+
+		select {
+			font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+			background: #fff;
+            border: 1px solid rgba(37, 99, 235, 0.08);
+			border-radius: 999px;
+            gap: 8px;
+            padding: 4px 6px 4px 14px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.04);
+            outline: none;
+		}
     </style>
 </head>
 <body>
     <!-- NAVBAR -->
-    <header class="topbar">
-        <div class="brand">
-            <span>🌿 Sustainability Portal</span>
-            {% if request.user.is_authenticated %}
-                <span class="badge">{{ role|default:"User" }}</span>
-            {% endif %}
-        </div>
-        <nav class="nav-links">
-            {% if not request.user.is_authenticated %}
-                <a href="{% url 'login' %}">Login</a>
-                <a href="{% url 'home' %}">Home</a>
-            {% else %}
-                <a href="{% url 'home' %}">Home</a>
-                <a href="{% url 'activities:index' %}">Activities</a>
-                <a href="{% url 'activities:my_fave' %}">My Favorites</a>
-                {% if request.user.is_staff %}
-                    <a href="{% url 'profiles:profile_list' %}">All Profiles</a>
-                {% endif %}
-                <a href="{% url 'signout' %}">Logout</a>
-            {% endif %}
-        </nav>
-    </header>
+    {% include "partials/navbar.html" %}
 
     <!-- MAIN PAGE -->
     <div class="page">
@@ -209,8 +199,21 @@
                 {% csrf_token %}
                 <input type="search" name="search" placeholder="Find activity..." value="{{ search }}">
                 <button type="submit">Search</button>
-            </form>
-        </div>
+            </form>	
+		</div>
+		
+		<form method="GET">
+			{% csrf_token %}
+			<select name="filter" id="filter">
+				<option value="all">All Topics</option>
+				<option value="Transit">Transit</option>
+				<option value="Water Usage">Water Usage</option>
+				<option value="Waste Management">Waste Management</option>
+				<option value="Energy Usage">Energy Usage</option>
+				<option value="Food Wasted">Food Wasted</option>
+			</select>
+			<button type="submit">Filter</button>
+		</form>
 
         <p class="hint">Click an activity to input data. Check the box to favorite it.</p>
 

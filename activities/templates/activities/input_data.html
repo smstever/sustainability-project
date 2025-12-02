@@ -1,57 +1,196 @@
-<div>
-	<ul>
-	{% if not request.user.is_authenticated %}
-		<li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'login' %}">Login</a></li>
-		<li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'home' %}">Home</a></li>
-        <li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'activities:index' %}">Activities Search</a></li>
-	{% else %}
-		<li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'profiles:profile_detail' request.user.username %}">My Profile</a></li>
-
-		{% if request.user.is_staff %}
-			<li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'profiles:profile_list' %}">All Profiles</a></li>
-		{% endif %}
-	{% endif %}
-	{%  if request.user.is_authenticated %}
-		<li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'home' %}">Home</a></li>
-        <li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'activities:index' %}">Activities Search</a></li>
-		<li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'activities:my_fave' %}">My Favorite Activities</a></li>
-		<li style="display:inline-flex; padding-right: 20px;"><a href="{% url 'signout' %}">Logout</a></li>
-	{% endif %}
-	</ul>
-</div>
-<hr>
-
 <!DOCTYPE html>
 <html lang="en">
-    {% for a in activity %}
-        <h1>{{ a.topic }}: {{ a.title }}</h1>
-    {% endfor %}
+    <head>
+        <meta charset="UTF-8">
+        <title>Input Activity Data</title>
+        <style>
+        :root {
+            --bg: #f3f4f6;
+            --card: #ffffff;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --accent-soft: rgba(37, 99, 235, 0.12);
+            --text: #1f2937;
+            --muted: #6b7280;
+            --radius: 14px;
+        }
 
-    <form method="POST">
-		{% csrf_token %}
-		<input type="number" step="any" name="input" placeholder="Enter Numeric Value" value="{{ input }}"><input style="width:350px;" type="text" name="description" placeholder="Enter Metric or other Description" value="{{ description }}"><button type="submit">Submit</button>
-	</form>
-    {% if error %}
-    <p>{{ error }}</p>
-    {% endif %}
+        * {
+            box-sizing: border-box;
+        }
 
-    <div>
-        <h3>Previously Logged</h3>
-        <p style="font-size:smaller;">Click Entry to Edit Data</p>
-        <form method="POST">
-            {% csrf_token %}
-            {% if prev_logged %}
-                {% for l in prev_logged %} 
-                    <p>            
-                        <input type="checkbox" name="remove_ids" value="{{ l.id }}">
-                        <a style="text-decoration: none; color: black;" href="{% url 'activities:edit_data' %}?entry_id={{ l.id }}">{{ l.time_logged | date:'Y-m-d H:i'}}: {{ l.input }} - {{ l.description }}</a>
-                    </p>
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top, #e5edff 0%, #f3f4f6 50%, #f3f4f6 100%);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* --- NAVBAR (same as home page) --- */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #ffffffdd;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0,0,0,0.04);
+            padding: 14px 5vw;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .brand {
+            font-weight: 700;
+            font-size: 1.05rem;
+            letter-spacing: -0.01em;
+            display: flex;
+            gap: 0.4rem;
+            align-items: center;
+        }
+        .badge {
+            background: var(--accent-soft);
+            color: #1d4ed8;
+            font-size: 0.7rem;
+            padding: 2px 10px;
+            border-radius: 9999px;
+        }
+        .nav-links a {
+            margin-left: 14px;
+            text-decoration: none;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+        .nav-links a:hover {
+            color: var(--text);
+        }
+
+        /* --- PAGE CONTENT --- */
+        .page {
+            max-width: 1100px;
+            margin: 30px auto 60px;
+            padding: 0 5vw;
+        }
+
+        .page-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        button {
+            background: var(--accent);
+            border: none;
+            color: #fff;
+            padding: 6px 14px 7px;
+            border-radius: 999px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .hint {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin: 10px 0 20px;
+        }
+
+        @media (max-width: 720px) {
+            .page-title {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+        .input-form {
+            background: #fff;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 6px 4px 14px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.04);
+            border: 1px solid rgba(37, 99, 235, 0.08);
+        }
+        .input-form input[type="number"] input[type="text"] {
+            border: none;
+            outline: none;
+            background: transparent;
+            flex: 1;
+            font-size: 0.9rem;
+        }
+    </style>
+    </head>
+
+     <body>
+        <!-- NAVBAR -->
+        {% include "partials/navbar.html" %}
+
+        <!-- MAIN PAGE -->
+        <div class="page">
+            <div class="page-title">
+                {% for a in activity %}
+                    <h1>{{ a.topic }}: {{ a.title }}</h1>
                 {% endfor %}
-            {% else %}
-                <p>No data logged yet</p>
-            {% endif %}
-            <button type="submit">Delete</button>
-            <p>Delete checked inputs permanently</p>
-        </form>
-    </div>
+            </div>
+
+            <div>
+                <form method="POST" class="input-form">
+                    {% csrf_token %}
+                    <input type="number" min="0" step="any" name="input" placeholder="Enter Numeric Value" value="{{ input }}"><input style="width:350px;" type="text" name="description" placeholder="Enter Metric or other Description" value="{{ description }}"><button type="submit">Submit</button>
+                </form>
+                {% if error %}
+                <p>{{ error }}</p>
+                {% endif %}
+            </div>
+            
+
+            <div>
+                <h3>Previously Logged</h3>
+                <p class="hint">Click Entry to Edit Data</p>
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="radio" name="time" value="all" id="all"><label for="all">All Data</label>
+                    <input type="radio" name="time" value="day" id="day"><label for="day">Today</label>
+                    <input type="radio" name="time" value="week" id="week"><label for="week">This Week</label>
+                    <input type="radio" name="time" value="month" id="month"><input type="month" name="specified_month" id="specified_month" min="{{ joined }}"><label for="month">Month</label>
+
+                    <script>
+                        document.getElementById("{{ selected }}").checked = true;
+                        if ("{{ specified }}")
+                        {
+                            document.getElementById("specified_month").value = "{{ specified }}";
+                        }
+                        else 
+                        {
+                            document.getElementById("specified_month").value = "{{ current_month }}";
+                        }
+                    </script>
+
+                    <button type="submit">Filter</button>
+                </form>
+                
+                <form method="POST">
+                    {% csrf_token %}
+                    {% if prev_logged %}
+                        {% for l in prev_logged %} 
+                            <p>            
+                                <input type="checkbox" name="remove_ids" value="{{ l.id }}">
+                                <a style="text-decoration: none; color: black;" href="{% url 'activities:edit_data' %}?entry_id={{ l.id }}">{{ l.time_logged | date:'Y-m-d H:i'}}: {{ l.input }} - {{ l.description }}</a>
+                            </p>
+                        {% endfor %}
+                    {% else %}
+                        <p>No data logged yet</p>
+                    {% endif %}
+                    <button type="submit">Delete</button>
+                    <p class="hint">Delete checked inputs permanently</p>
+                </form>
+            </div>
+        </div>
+    </body>
 </html>

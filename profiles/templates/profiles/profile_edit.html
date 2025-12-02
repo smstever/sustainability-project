@@ -1,55 +1,366 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+  <meta charset="UTF-8">
   <title>Edit Profile</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --text: #1f2937;
+      --muted: #6b7280;
+      --danger: #dc2626;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #e5edff 0%, #f3f4f6 50%, #f3f4f6 100%);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    main.profile-layout {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px 5vw 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      flex: 1;
+    }
+
+    .page-header h1 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+
+    .page-header .muted {
+      margin-top: 4px;
+      font-size: 0.9rem;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: 0 18px 35px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .profile-section-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin: 0;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .avatar-edit-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .avatar-wrapper {
+      width: 80px;
+      height: 80px;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 3px solid #e5e7eb;
+      flex-shrink: 0;
+    }
+
+    .avatar-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px 18px;
+    }
+
+    @media (min-width: 720px) {
+      .form-grid {
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr);
+      }
+      .form-grid-full {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.9rem;
+    }
+
+    .form-label {
+      font-weight: 500;
+    }
+
+    .form-input,
+    .form-textarea,
+    .form-file-input {
+      font: inherit;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+    }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .form-input:focus,
+    .form-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent-soft);
+      background: #ffffff;
+    }
+
+    .form-file-input {
+      padding: 6px 0;
+      background: transparent;
+      border: none;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .btn-primary,
+    .btn-ghost,
+    .btn-danger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(0.95);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border-color: #e5e7eb;
+    }
+
+    .btn-ghost:hover {
+      background: #f3f4f6;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.08);
+      color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.14);
+    }
+
+    .danger-title {
+      color: var(--danger);
+      font-weight: 600;
+      margin: 0 0 4px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-decoration: none;
+      margin-top: 4px;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+
+    .confirm-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .error-bubble {
+        display: inline-block;
+        background-color: #EB5F5C; /* red */
+        color: #fff;
+        padding: 6px 12px;
+        border-radius: 12px;
+        font-size: 0.85rem;
+        margin-top: 4px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+  </style>
 </head>
 <body>
-  <h1>Edit Your Profile</h1>
+  {% include "partials/navbar.html" %}
 
-  {% if show_delete_confirm %}
-    <h3>Are you sure you want to delete your account?</h3>
-    <form method="POST">
-        {% csrf_token %}
-        <button type="submit" name="confirm_delete">Yes, delete my account</button>
-        <button type="submit" name="cancel_delete">No, go back</button>
-    </form>
+  <main class="profile-layout">
+    <header class="page-header">
+      <h1>Edit Profile</h1>
+      <p class="muted">
+        Update your name, bio, interests, and profile picture.
+      </p>
+    </header>
 
-  {% else %}
-  <form method="POST" enctype="multipart/form-data">
-    {% csrf_token %}
-    <label>Name:</label><br>
-    <input type="text" name="name" value="{{ user_profile.name }}"><br><br>
+    {% if show_delete_confirm %}
+      <section class="card">
+        <h2 class="danger-title">Delete account</h2>
+        <p class="muted">
+          Are you sure you want to delete your account? This action cannot be undone.
+        </p>
 
-    <label>Bio:</label><br>
-    <textarea name="bio" rows="4" cols="40">{{ user_profile.bio }}</textarea><br><br>
+        <form method="POST">
+          {% csrf_token %}
+          <div class="confirm-row">
+            <button type="submit" name="confirm_delete" class="btn-danger">
+              Yes, delete my account
+            </button>
+            <button type="submit" name="cancel_delete" class="btn-ghost">
+              No, go back
+            </button>
+          </div>
+        </form>
+      </section>
+    {% else %}
+      <section class="card">
+        <div class="profile-section-title">Profile details</div>
 
-    <label>Interests:</label><br>
-    <textarea name="interests" rows="3" cols="40">{{ user_profile.interests }}</textarea><br><br>
+        <form method="POST" enctype="multipart/form-data">
+          {% csrf_token %}
 
-    <label>Profile Picture:</label><br>
-    <input type="file" name="profile_picture"><br><br>
+          <div class="avatar-edit-row">
+            <div class="avatar-wrapper">
+              <img src="{{ user_profile.display_picture_url }}" alt="Current profile picture">
+            </div>
+            <div>
+              <div class="form-field">
+                <label class="form-label">Profile picture</label>
+                <input type="file" name="profile_picture" class="form-file-input">
+                  {% if error %}
+                    <div class="error-bubble">
+                      {{ error }}
+                    </div>
+                  {% endif %}
+                <p class="muted">Upload a new image to change your avatar.</p>
+              </div>
+            </div>
+          </div>
 
-    <h3>Notification Preferences</h3>
-    <input type="checkbox" name="notify_messages" {% if user_profile.notify_messages %}checked{% endif %}>
-    <label>Message notifications</label><br>
-    <input type="checkbox" name="notify_event_updates" {% if user_profile.notify_event_updates %}checked{% endif %}>
-    <label>Event update notifications</label><br>
-    <input type="checkbox" name="notify_mentions" {% if user_profile.notify_mentions %}checked{% endif %}>
-    <label>Mention notifications</label><br>
-    <input type="checkbox" name="notify_other" {% if user_profile.notify_other %}checked{% endif %}>
-    <label>Other activity notifications</label><br><br>
+          <div class="form-grid" style="margin-top: 12px;">
+            <div class="form-field form-grid-full">
+              <label class="form-label">Name</label>
+              <input
+                type="text"
+                name="name"
+                value="{{ user_profile.name }}"
+                class="form-input"
+              >
+            </div>
 
-    <button type="submit">Save Changes</button>
-  </form>
+            <div class="form-field form-grid-full">
+              <label class="form-label">Bio</label>
+              <textarea
+                name="bio"
+                rows="4"
+                class="form-textarea"
+              >{{ user_profile.bio }}</textarea>
+            </div>
 
-  <br>
-  <form method="POST">
-    {% csrf_token %}
-    <button type="submit" name="delete_account" style="color:red;">Delete Account</button>
-  </form>
-  {% endif %}
+            <div class="form-field form-grid-full">
+              <label class="form-label">Interests</label>
+              <textarea
+                name="interests"
+                rows="3"
+                class="form-textarea"
+              >{{ user_profile.interests }}</textarea>
+            </div>
+          </div>
 
-  <br>
-  <a href="{% url 'home' %}">← Back to Home</a>
+          <div class="btn-row">
+            <button type="submit" class="btn-primary">
+              Save changes
+            </button>
+            <a href="{% url 'profiles:profile_detail' user_profile.user.username %}" class="btn-ghost">
+              Cancel
+            </a>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2 class="danger-title">Danger zone</h2>
+        <p class="muted">
+          Deleting your account will remove your profile and may remove associated data.
+        </p>
+
+        <form method="POST">
+          {% csrf_token %}
+          <button type="submit" name="delete_account" class="btn-danger">
+            Delete my account
+          </button>
+        </form>
+      </section>
+    {% endif %}
+
+    <a href="{% url 'home' %}" class="back-link">
+      ← Back to Home
+    </a>
+  </main>
 </body>
 </html>

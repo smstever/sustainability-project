@@ -1,20 +1,10 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.models import User, Group
+from profiles.models import UserProfile
 
 def home(request):
-    role = "Guest"
-    if request.user.is_authenticated:
-        if request.user.is_superuser:
-            role = "Admin"
-        elif request.user.is_staff:
-            role = "Staff"
-        elif request.user.groups.filter(name="Moderators").exists():
-            role = "Moderator"
-        else:
-            role = "User"
-
-    return render(request, "home/home.html", {"role": role})
+    return render(request, "home/home.html")
 
 @login_required
 def suspended(request):
