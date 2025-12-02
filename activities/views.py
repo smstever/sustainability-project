@@ -10,7 +10,7 @@ from datetime import datetime
 # Source: Adapted from Stack Overflow post "How to get all values for a certain field in django ORM?"
 #   (https://stackoverflow.com/questions/55237205/how-to-get-all-values-for-a-certain-field-in-django-orm)
 def index(request):
-    activity = Activities.objects.order_by("topic")
+    activity = Activities.objects.order_by("topic").order_by("id")
     search = request.GET.get('search', '')
     if search:
         activity = activity.filter(title__icontains=search)
@@ -160,6 +160,5 @@ def summary(request):
             per_act = [{"count": r[0], "activity": r[1], "month": r[2]} for r in rows]
             month_name = calender_name[i - 1]
             calender[month_name] = per_act
-
     context = {"total_logged": total_logged, "calender": calender}
     return render(request, "activities/data_summary.html", context)

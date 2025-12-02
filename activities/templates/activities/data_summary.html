@@ -3,6 +3,7 @@
     <head>
         <meta charset="UTF-8">
         <title>Edit Activity Data</title>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.2.1/dist/chart.umd.min.js"></script>
         <style>
         :root {
             --bg: #f3f4f6;
@@ -166,25 +167,161 @@
 				<h1>Data Summary</h1>
 			</div>
 
+            <div style="width: 100%; display: flex; justify-content: space-between;">
+                <canvas sytle="float: left; width: 45%; height: auto;" id="line-chart" width="400px"></canvas>
+                <canvas style="float: right; width: 45%; height: auto;" id="pie-chart" width="400px"></canvas>
+            </div>
+
 			<h2>Entried Logged Each Month: </h2>
-			{% for month, logged in calender.items %}
-				<div class="month-block">
-					<h3>{{ month }}</h3>
-				</div>
-				{% if logged %}
-					{% for item in logged %}
-						<div class="activity-card">
-							<p>{{ item.activity }}: {{ item.count }} </p>
-						</div>
-						
-					{% endfor %}
-				{% else %}
-					<p>No data logged</p>
-				{% endif %}
-			{% endfor %}
+            <div id="items">
+                {% for month, logged in calender.items %}
+                    {% if logged %}
+                        <div class="month-block">
+                            <h3>{{ month }}</h3>
+                        </div>
+                        {% for item in logged %}
+                            <div class="activity-card">
+                                <p>{{ item.activity }}: {{ item.count }} </p>
+                            </div>
+                            
+                        {% endfor %}
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            <div id="test"></div>
 
 			<h3>Total: {{ total_logged }}</h3>
 		</div>
+
+        <!-- Description: Used to learn how to make and add charts/graphs
+        Source: Adapted from TestDriven.io article "Adding Charts to Django with Chart.js
+        (https://testdriven.io/blog/django-charts/#create-charts-with-chartjs)  -->
+        <script>
+            const over_time = document.getElementById("line-chart");
+            const activities = document.getElementById("pie-chart");
+            var items = document.querySelectorAll(".activity-card");
+            var calender = document.querySelectorAll("#items")[0].children;
+            var calender_items = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+            var count = 0;
+            var month_index = 0;
+            for(var i = 0; i < calender.length; i++)
+            {
+                if(calender[i].className == "month-block")
+                {
+                    switch(calender[i].innerText){
+                        case "JANUARY":
+                            month_index = 0;
+                            break;
+                        case "FEBRUARY":
+                            month_index = 1;
+                            break;
+                        case "MARCH":
+                            month_index = 2;
+                            break;
+                        case "APRIL":
+                            month_index = 3;
+                            break;
+                        case "MAY":
+                            month_index = 4;
+                            break;
+                        case "JUNE":
+                            month_index = 5;
+                            break;
+                        case "JULY":
+                            month_index = 6;
+                            break;
+                        case "AUGUST":
+                            month_index = 7;
+                            break;
+                        case "SEPTEMBER":
+                            month_index = 8;
+                            break;
+                        case "OCTOBER":
+                            month_index = 9;
+                            break;
+                        case "NOVEMBER":
+                            month_index = 10;
+                            break;
+                        case "DECEMBER":
+                            month_index = 11;
+                            break;
+                    }
+                }
+                else if(calender[i].className == "activity-card")
+                {
+                    calender_items[month_index] += Number(calender[i].innerText.slice((calender[i].innerText).indexOf(':') + 2));
+                }
+            }
+
+
+            let logged = [];
+            let acts = [];
+            let num_acts = [];
+            items.forEach(element => logged.push(element.innerText));
+            for(var i = 0; i < logged.length; i++)
+            {
+                var element = String(logged[i]);
+                var act_name = element.slice(0, element.indexOf(':'));
+                if(acts.indexOf(act_name) == -1)
+                {
+                    acts.push(act_name);
+                    num_acts.push(Number(element.slice(element.indexOf(':') + 2)));   
+                }
+                else
+                {
+                    num_acts[acts.indexOf(act_name)] = Number(num_acts[acts.indexOf(act_name)]) + Number(element.slice(element.indexOf(':') + 2));
+                }
+            }
+
+            let line_chart = new Chart(over_time, {
+            type: "line",
+            data: {
+                labels: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+                datasets: [
+                    {
+                    label: "Number of Entries",
+                    backgroundColor: ["#e64e34", "#5bd1df", "#1d4ed8", "#635bdf", "#aa34e6", "#8ee634", "#df5bca", "#dfa25b"],
+                    borderColor: "#6b7280",
+                    data: calender_items
+                    }
+                ]
+            },
+            options: {
+                responsive: false,
+                maintainAspectRatio: false,
+                aspectRatio: 1,
+                title: {
+                    text: "Total Entries Per Month",
+                    display: true
+                }
+            }
+            });
+
+            let pie_chart = new Chart(activities, {
+            type: "pie",
+            data: {
+                labels: acts,
+                datasets: [
+                    {
+                    label: "Number of Entries",
+                    backgroundColor: ["#e64e34", "#dfa25b", "#635bdf", "#1d4ed8", "#5bd1df", "#aa34e6", "#8ee634", "#df5bca"],
+                    borderColor: "#6b7280",
+                    data: num_acts
+                    }
+                ]
+            },
+            options: {
+                responsive: false,
+                maintainAspectRatio: false,
+                aspectRatio: 1,
+                title: {
+                    text: "Ratio of Activity Entries",
+                    display: true
+                }
+            }
+            });
+        </script>
 	</body>
 </html>
 
