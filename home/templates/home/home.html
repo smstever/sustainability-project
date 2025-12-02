@@ -226,6 +226,9 @@
         .post-card-title {
             font-weight: 600;
             font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
         }
         .post-card-meta {
             color: var(--muted);
@@ -335,16 +338,34 @@
                 <article class="post-card">
                     <div class="post-card-header">
                         <div>
-                            <div class="post-card-title">{{ post.title }}</div>
+                            <div class="post-card-title">
+                                {{ post.title }}
+                                {% if post.is_public %}
+                                    <span style="font-size:0.8rem;">🌐</span>
+                                {% else %}
+                                    <span style="font-size:0.8rem;">🔒</span>
+                                {% endif %}
+                            </div>
                             <div class="post-card-meta">
                                 By {{ post.author.username }}
                                 · {{ post.created_at|date:"M j, Y, g:i a" }}
                             </div>
                         </div>
-                        <a href="{% url 'post_detail' post.pk %}"
-                           style="font-size:0.75rem; text-decoration:none; color:var(--accent);">
-                           View
-                        </a>
+                        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+                            <a href="{% url 'post_detail' post.pk %}"
+                               style="font-size:0.75rem; text-decoration:none; color:var(--accent);">
+                               View
+                            </a>
+                            {% if post.author == request.user %}
+                                <form method="post" action="{% url 'post_delete' post.pk %}">
+                                    {% csrf_token %}
+                                    <button type="submit"
+                                            style="border:none; background:#fee2e2; color:#b91c1c; border-radius:999px; padding:3px 10px; font-size:0.7rem; cursor:pointer;">
+                                        Delete
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
                     </div>
 
                     {% if post.body %}

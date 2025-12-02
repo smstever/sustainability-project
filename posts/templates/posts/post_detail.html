@@ -155,13 +155,26 @@
         <article class="card">
             <header class="detail-header">
                 <div>
-                    <h1 class="title">{{ post.title }}</h1>
+                    <h1 class="title">
+                        {{ post.title }}
+                        {% if post.is_public %}
+                            <span style="font-size:0.9rem; margin-left:6px;">🌐</span>
+                        {% else %}
+                            <span style="font-size:0.9rem; margin-left:6px;">🔒</span>
+                        {% endif %}
+                    </h1>
                     <p class="muted meta">
                         By {{ post.author.username }}
                         · {{ post.created_at|date:"M j, Y, g:i a" }}
                     </p>
                 </div>
-                <span class="badge">Community Post</span>
+                <span class="badge">
+                    {% if post.is_public %}
+                        Community Post
+                    {% else %}
+                        Private Post
+                    {% endif %}
+                </span>
             </header>
 
             {% if post.body %}
@@ -186,6 +199,16 @@
             <footer class="footer-actions">
                 <a href="{% url 'home' %}" class="secondary-link">← Back to home</a>
 
+                {% if request.user == post.author %}
+                    <div class="pill-actions">
+                        <form method="post" action="{% url 'post_delete' post.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="pill-btn danger">
+                                Delete post
+                            </button>
+                        </form>
+                    </div>
+                {% endif %}
             </footer>
         </article>
     </main>

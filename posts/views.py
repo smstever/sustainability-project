@@ -9,19 +9,21 @@ from .models import Post, PostImage
 def create_post(request):
     if request.method == "POST":
         form = PostForm(request.POST)
-        files = request.FILES.getlist("images")  # matches input name
+        files = request.FILES.getlist("images")
 
         if form.is_valid():
             post = form.save(commit=False)
             post.author = request.user
+            if "is_public" not in request.POST:
+                post.is_public = False
             post.save()
 
             for f in files:
                 PostImage.objects.create(post=post, image=f)
 
-            return redirect("home")  # or "post_detail", depending on what you want
+            return redirect("home")
     else:
-        form = PostForm()
+        form = PostForm(initial={"is_public": True})
 
     return render(request, "posts/post_form.html", {"form": form})
 
@@ -29,3 +31,14 @@ def create_post(request):
 def post_detail(request, pk):
     post = get_object_or_404(Post, pk=pk)
     return render(request, "posts/post_detail.html", {"post": post})
+
+
+@login_required
+def delete_post(request, pk):
+    post = get_object_or_404(Post, pk=pk, author=request.user)
+
+    if request.method == "POST":
+        post.delete()
+        return redirect("home")
+
+    return redirect("post_detail", pk=pk)

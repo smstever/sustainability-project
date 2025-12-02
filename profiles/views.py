@@ -1,13 +1,35 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from .models import UserProfile
+from posts.models import Post
+
 
 def profile_list(request):
     users = UserProfile.objects.all()
     return render(request, 'profiles/profile_list.html', {'users': users})
 
+
 def profile_detail(request, username):
     user = get_object_or_404(UserProfile, user__username=username)
-    return render(request, 'profiles/profile_detail.html', {'user': user})
+
+    if request.user.is_authenticated and request.user == user.user:
+        posts = (
+            Post.objects.filter(author=request.user)
+            .select_related("author")
+            .prefetch_related("images")
+            .order_by("-created_at")[:20]
+        )
+    else:
+        posts = (
+            Post.objects.filter(author=user.user, is_public=True)
+            .select_related("author")
+            .prefetch_related("images")
+            .order_by("-created_at")[:20]
+        )
+
+    return render(request, 'profiles/profile_detail.html', {
+        'user': user,
+        'posts': posts,
+    })
 
 def profile_edit(request):
     user_profile, created = UserProfile.objects.get_or_create(user=request.user)
