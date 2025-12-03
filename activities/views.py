@@ -1,7 +1,6 @@
 from django.http import HttpResponse
 from django.shortcuts import render, redirect
-from .models import Activities
-from .forms import ActivitiesForm
+from .models import Activities, FavoritedList, UserFavAct, UserActData, ActDescriptionOptions
 from django.db import connection
 from datetime import datetime
 
@@ -10,7 +9,10 @@ from datetime import datetime
 # Source: Adapted from Stack Overflow post "How to get all values for a certain field in django ORM?"
 #   (https://stackoverflow.com/questions/55237205/how-to-get-all-values-for-a-certain-field-in-django-orm)
 def index(request):
-    activity = Activities.objects.order_by("topic")
+    userid = request.user.id
+    activity = Activities.objects.order_by("topic", "id")
+    favorited_list_id = FavoritedList.objects.get(user_id = userid).id
+    favorited_acts = UserFavAct.objects.filter(favoritedList_id=favorited_list_id)
     search = request.GET.get('search', '')
     if search:
         activity = activity.filter(title__icontains=search)
@@ -21,23 +23,32 @@ def index(request):
         topics = topics.filter(topic=filtered)
 
     if request.method == 'POST':
-        activity_id = request.POST.get('activity_id')
-        if activity_id:
-            a = Activities.objects.get(id=activity_id)
-            a.favorited = bool(request.POST.get('favorited'))
-            a.save()
-        #return redirect('/activities')
-    context = {"activity": activity, "topics": topics, "search": search}
+        a_id = request.POST.get('activity_id')
+        if a_id:
+            if(bool(request.POST.get('favorited'))):
+                UserFavAct.objects.create(favoritedList_id=favorited_list_id, activity_id = a_id).save()
+            else:
+                UserFavAct.objects.filter(favoritedList_id=favorited_list_id).get(activity_id=a_id).delete()
+    context = {"activity": activity, "topics": topics, "search": search, "favorited": favorited_acts.values_list('activity_id', flat=True)}
     return render(request, "activities/index.html", context)
 
 def my_fave(request):
-    favorites = Activities.objects.filter(favorited=True)
-    topics = favorites.values_list("topic", flat=True).distinct()
+    userid = request.user.id
+    activity = Activities.objects.order_by("topic", "id")
+    favorited_list_id = FavoritedList.objects.get(user_id = userid).id
+    fav_ids = UserFavAct.objects.filter(favoritedList_id=favorited_list_id).values_list('activity_id', flat=True)
+    fav_acts = []
+    topics = []
+    for a in activity:
+        if(a.id in fav_ids):
+            fav_acts.append(a)
+            if not (a.topic in topics):
+                topics.append(a.topic)
     filtered = request.GET.get('filter', 'all')
     if filtered != "all":
         topics = topics.filter(topic=filtered)
 
-    context = {"favorites": favorites, "topics": topics}
+    context = {"favorites": fav_acts, "topics": topics}
     return render(request, "activities/my_fave.html", context)
 
 # Source / AI Citation
@@ -51,11 +62,11 @@ def my_fave(request):
 # Source: Adapted from GeeksforGeeks article "PostgreSQL - EXTRACT Function"
 #   (https://www.geeksforgeeks.org/postgresql/postgresql-extract-function/) 
 def input_data(request):
-    activity_id = request.GET.get('activity_id')
-    user_id = request.user.id
-
+    a_id = request.GET.get('activity_id')
+    userid = request.user.id
+    description_options = ActDescriptionOptions.objects.filter(activity_id = a_id).order_by("id")
     with connection.cursor() as cursor:
-        cursor.execute("SELECT EXTRACT(YEAR FROM date_joined) AS year, EXTRACT(MONTH FROM date_joined) AS month FROM auth_user WHERE id = %s;", [user_id])
+        cursor.execute("SELECT EXTRACT(YEAR FROM date_joined) AS year, EXTRACT(MONTH FROM date_joined) AS month FROM auth_user WHERE id = %s;", [userid])
         rows = cursor.fetchall()
         joined = str(rows[0][0]) + '-' + str(rows[0][1])
 
@@ -93,7 +104,7 @@ def input_data(request):
             error = "Input value must be entered"
         elif input_value:
             with connection.cursor() as cursor:
-                cursor.execute("INSERT INTO user_act_data (userid, activity_id, input, description, time_logged) VALUES (%s, %s, %s, %s, NOW());", [user_id, activity_id, input_value, description])
+                cursor.execute("INSERT INTO user_act_data (userid, activity_id, input, description, time_logged) VALUES (%s, %s, %s, %s, NOW());", [userid, a_id, input_value, description])
         if remove_ids:
             with connection.cursor() as cursor:
                 for r_id in remove_ids:
@@ -102,23 +113,24 @@ def input_data(request):
         specified = ""
 
     with connection.cursor() as cursor:
-        cursor.execute("SELECT id, input, description, time_logged FROM user_act_data WHERE userid = %s AND activity_id = %s" + clause + " ORDER BY time_logged DESC;", [user_id, activity_id])
+        cursor.execute("SELECT uad.id, uad.input, option.description, uad.time_logged FROM user_act_data uad JOIN act_description_options option ON uad.description = option.id WHERE uad.userid = %s AND uad.activity_id = %s" + clause + " ORDER BY uad.time_logged DESC;", [userid, a_id])
         rows = cursor.fetchall()
         prev_logged = [{"id": r[0], "input": r[1], "description": r[2],"time_logged": r[3]} for r in rows]
 
-        cursor.execute("SELECT title, topic FROM activities_activities WHERE id = %s;", [activity_id])
+        cursor.execute("SELECT title, topic FROM activities_activities WHERE id = %s;", [a_id])
         rows = cursor.fetchone()
         activity = [{"title": rows[0], "topic": rows[1]}]
 
-    context = {"activity": activity, "prev_logged": prev_logged, "error": error, "selected": timespan, "joined": joined, "current_month": current_month, "specified": specified}
+    context = {"activity": activity, "description_options": description_options, "prev_logged": prev_logged, "error": error, "selected": timespan, "joined": joined, "current_month": current_month, "specified": specified}
     return render(request, "activities/input_data.html", context)
 
 def edit_data(request):
     entry_id = request.GET.get('entry_id')
+    description_options = ActDescriptionOptions.objects.filter(activity_id = entry_id).order_by("id")
     error = ''
 
     with connection.cursor() as cursor:
-        cursor.execute("SELECT id, activity_id, input, description, time_logged FROM user_act_data WHERE id = %s;", [entry_id])
+        cursor.execute("SELECT uad.id, uad.activity_id, uad.input, option.description, uad.time_logged FROM user_act_data uad JOIN act_description_options option ON uad.description = option.id WHERE uad.id = %s;", [entry_id])
         rows = cursor.fetchone()
         entry = [{"id": rows[0], "activity_id": rows[1], "input": rows[2], "description": rows[3],"time_logged": rows[4]}]
 
@@ -141,7 +153,7 @@ def edit_data(request):
                 cursor.execute("UPDATE user_act_data SET description = %s WHERE id = %s;", [description, entry_id])
         return redirect(f'/activities/edit_data/?entry_id={entry_id}')
         
-    context = {"activity": activity, "entry": entry, "activity_id": activity_id, "error": error}
+    context = {"activity": activity, "description_options": description_options, "entry": entry, "activity_id": activity_id, "error": error}
     return render(request, "activities/edit_data.html", context)
 
 def summary(request):
@@ -160,6 +172,5 @@ def summary(request):
             per_act = [{"count": r[0], "activity": r[1], "month": r[2]} for r in rows]
             month_name = calender_name[i - 1]
             calender[month_name] = per_act
-
     context = {"total_logged": total_logged, "calender": calender}
     return render(request, "activities/data_summary.html", context)
