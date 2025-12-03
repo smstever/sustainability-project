@@ -5,3 +5,5 @@ venv/
 
 #macOS junk
 .DS_Store
+
+media/

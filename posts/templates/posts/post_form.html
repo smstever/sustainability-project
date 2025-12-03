@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>New Post</title>
+    <style>
+        :root {
+            --bg: #f3f4f6;
+            --card: #ffffff;
+            --accent: #2563eb;
+            --accent-soft: rgba(37, 99, 235, 0.12);
+            --text: #1f2937;
+            --muted: #6b7280;
+            --radius: 14px;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top, #e5edff 0%, #f3f4f6 50%, #f3f4f6 100%);
+            color: var(--text);
+        }
+
+        .page-shell {
+            max-width: 780px;
+            margin: 40px auto 60px;
+            padding: 0 5vw;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 22px 24px 26px;
+            box-shadow: 0 18px 35px rgba(15, 23, 42, 0.05);
+        }
+
+        .page-header {
+            margin-bottom: 14px;
+        }
+
+        .page-title {
+            margin: 0;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .muted {
+            color: var(--muted);
+            font-size: 0.85rem;
+            margin-top: 4px;
+        }
+
+        .post-form {
+            margin-top: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* Style default Django {{ form.as_p }} output */
+        .post-form p {
+            margin: 0 0 6px;
+        }
+        .post-form label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 4px;
+            color: #111827;
+        }
+        .post-form input[type="text"],
+        .post-form textarea,
+        .post-form select {
+            width: 100%;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+            padding: 8px 10px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.12s ease, box-shadow 0.12s ease;
+            background: #f9fafb;
+        }
+        .post-form textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        .post-form input[type="text"]:focus,
+        .post-form textarea:focus,
+        .post-form select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.16);
+            background: #ffffff;
+        }
+
+        .file-field {
+            margin-top: 6px;
+        }
+        .file-label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+        .file-hint {
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .file-input {
+            display: inline-block;
+            margin-top: 2px;
+            padding: 7px 12px;
+            border-radius: 999px;
+            border: 1px dashed #d1d5db;
+            background: #f9fafb;
+            font-size: 0.82rem;
+            cursor: pointer;
+        }
+        .file-input:hover {
+            background: #f3f4f6;
+        }
+        .file-input input[type="file"] {
+            border: none;
+            background: transparent;
+            padding: 0;
+            font-size: 0.82rem;
+        }
+
+        .form-actions {
+            margin-top: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .primary-btn {
+            border: none;
+            border-radius: 999px;
+            padding: 8px 18px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            background: var(--accent);
+            color: #ffffff;
+            cursor: pointer;
+            transition: background 0.12s ease, transform 0.05s ease;
+        }
+        .primary-btn:hover {
+            background: #1d4ed8;
+        }
+        .primary-btn:active {
+            transform: translateY(1px);
+        }
+
+        .secondary-link {
+            font-size: 0.82rem;
+            text-decoration: none;
+            color: var(--muted);
+        }
+        .secondary-link:hover {
+            color: var(--text);
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    {% include "partials/navbar.html" %}
+
+    <main class="page-shell">
+        <section class="card">
+            <header class="page-header">
+                <h1 class="page-title">Create a Post</h1>
+                <p class="muted">
+                    Share proof of your sustainability activities, flyers, or announcements with the community.
+                </p>
+            </header>
+
+            <form class="post-form" method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {{ form.as_p }}
+
+                <div class="file-field">
+                    <span class="file-label">Attach images (proof, flyers, etc.)</span>
+                    <label class="file-input" for="id_images">
+                        <input type="file" id="id_images" name="images" multiple accept="image/*">
+                    </label>
+                    <p class="file-hint">
+                        You can upload multiple images. Large images will be stored in S3.
+                    </p>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="primary-btn">Post</button>
+                    <a href="{% url 'home' %}" class="secondary-link">← Back to home</a>
+                </div>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

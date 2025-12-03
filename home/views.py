@@ -2,9 +2,19 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.models import User, Group
 from profiles.models import UserProfile
+from posts.models import Post
 
 def home(request):
-    return render(request, "home/home.html")
+    posts = (
+        Post.objects
+        .select_related("author")
+        .prefetch_related("images")
+        .order_by("-created_at")[:20]
+    )
+
+    return render(request, "home/home.html", {
+        "posts": posts,
+    })
 
 @login_required
 def suspended(request):

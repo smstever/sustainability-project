@@ -32,6 +32,7 @@ urlpatterns = [
     path('admin-actions/suspend/<str:username>/', suspend_user, name='suspend_user'),
     path('admin-actions/reinstate/<str:username>/', reinstate_user, name='reinstate_user'),
     path("messages/", include("messaging.urls")),
+    path("posts/", include("posts.urls")),
 ]
 
 if settings.DEBUG:
