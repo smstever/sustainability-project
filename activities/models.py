@@ -13,6 +13,7 @@ class FavoritedList(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         db_column='userid',
+        unique=True
     )
     class Meta:
         db_table = 'favorited_list'
