@@ -166,7 +166,6 @@
                 <h1>My Favorite Activities</h1>
             </div>
 
-            <p class="hint">Click Activity to Input Data</p>
             <form method="GET">
                 {% csrf_token %}
                 <select name="filter" id="filter">
@@ -179,6 +178,7 @@
                 </select>
                 <button type="submit">Filter</button>
             </form>
+            <p class="hint">Click Activity to Input Data</p>
 
             {% if favorites %}
                 {% for t in topics %}

@@ -153,7 +153,15 @@
                 </h3>
                 <form method="POST" class="input-form">
                     {% csrf_token %}     
-                    <input type="number" min="0" step="any" name="new_input" placeholder="Enter Numeric Value" value="{{ new_input }}"><input style="width:350px;" type="text" name="new_description" placeholder="Enter Metric or other Description" value="{{ new_description }}"><button type="submit">Submit</button>
+                    <input type="number" min="0" step="any" name="new_input" placeholder="Enter Numeric Value" value="{{ new_input }}">
+                    {% if description_options %}
+                        <select style="width:350px;" name="description" placeholder="Enter Metric or other Description">
+                            {% for d in description_options %}
+                                <option value="{{ d.id }}">{{ d.description}}</option>
+                            {% endfor %}
+                        </select>
+                    {% endif %}
+                    <button type="submit">Submit</button>
                 </form>
             </div>
 

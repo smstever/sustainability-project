@@ -9,10 +9,3 @@ class Migration(migrations.Migration):
         ('activities', '0001_initial'),
     ]
 
-    operations = [
-        migrations.AlterField(
-            model_name='activities',
-            name='favorited',
-            field=models.BooleanField(default=False),
-        ),
-    ]
