@@ -21,6 +21,10 @@ class UserProfile(models.Model):
         null=True,
         default='images/default_profile.png'
     )
+    notify_messages = models.BooleanField(default=True)
+    notify_event_updates = models.BooleanField(default=True)
+    notify_mentions = models.BooleanField(default=True)
+    notify_other = models.BooleanField(default=True)
 
     def __str__(self):
         return self.user.username

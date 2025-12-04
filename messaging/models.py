@@ -69,12 +69,16 @@ def send_message(user, target_user, message):
   settings = ConversationSettings.objects.filter(conversation=conversation, user=target_user_obj).first()
   
   if not settings or not settings.muted:
-    Notification.objects.create(
-      user=target_user_obj,
-      kind='message',
-      conversation=conversation,
-      payload=json.dumps({'from': user})
-    )
+    from profiles.models import UserProfile
+    profile, _ = UserProfile.objects.get_or_create(user=target_user_obj)
+    if profile.notify_messages:
+      Notification.objects.create(
+        user=target_user_obj,
+        kind='message',
+        conversation=conversation,
+        message=f"New message from {user}",
+        url=f"/messages/{user}/"
+      )
 
   return conversation.messages
 
@@ -105,8 +109,10 @@ class Block(models.Model):
 class Notification(models.Model):
   user = models.ForeignKey(User, on_delete=models.CASCADE)
   kind = models.CharField(max_length=50, default='message')
-  conversation = models.ForeignKey(Conversations, on_delete=models.CASCADE)
-  payload = models.TextField()  # JSON string
+  conversation = models.ForeignKey(Conversations, on_delete=models.CASCADE, null=True, blank=True)
+  message = models.CharField(max_length=255)
+  url = models.CharField(max_length=255, blank=True)
+  payload = models.TextField(blank=True)
   is_read = models.BooleanField(default=False)
   created_at = models.DateTimeField(auto_now_add=True)
 
@@ -114,7 +120,31 @@ class Notification(models.Model):
     return f"{self.user.username} - {self.kind}"
 
   def get_payload(self):
-    return json.loads(self.payload)
+    if self.payload:
+      return json.loads(self.payload)
+    return {}
 
   def set_payload(self, data):
     self.payload = json.dumps(data)
+
+def create_event_update_notification(user, text, url=None):
+  from profiles.models import UserProfile
+  profile, _ = UserProfile.objects.get_or_create(user=user)
+  if profile.notify_event_updates:
+    Notification.objects.create(
+      user=user,
+      kind='event',
+      message=text,
+      url=url or ''
+    )
+
+def create_mention_notification(user, text, url=None):
+  from profiles.models import UserProfile
+  profile, _ = UserProfile.objects.get_or_create(user=user)
+  if profile.notify_mentions:
+    Notification.objects.create(
+      user=user,
+      kind='mention',
+      message=text,
+      url=url or ''
+    )

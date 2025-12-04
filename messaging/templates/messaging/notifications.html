@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 800px;
+      margin: 20px auto;
+      padding: 20px;
+    }
+    h1 {
+      margin-bottom: 20px;
+    }
+    .notification-item {
+      padding: 12px;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .notification-item.unread {
+      font-weight: bold;
+      background-color: #f0f0f0;
+    }
+    .notification-message {
+      flex: 1;
+    }
+    .notification-time {
+      color: #666;
+      font-size: 0.9em;
+      margin-left: 10px;
+    }
+    .mark-all-read {
+      margin-bottom: 20px;
+    }
+    .mark-all-read button {
+      padding: 8px 16px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .mark-all-read button:hover {
+      background: #1d4ed8;
+    }
+    a {
+      color: #2563eb;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <h1>Notifications</h1>
+  
+  <div class="mark-all-read">
+    <form method="POST" action="{% url 'messaging:mark_all_read' %}">
+      {% csrf_token %}
+      <button type="submit">Mark All as Read</button>
+    </form>
+  </div>
+
+  {% if notifications %}
+    {% for notification in notifications %}
+      <div class="notification-item {% if not notification.is_read %}unread{% endif %}">
+        <div class="notification-message">
+          {% if notification.url %}
+            <a href="{{ notification.url }}?notification_id={{ notification.id }}">{{ notification.message }}</a>
+          {% else %}
+            <a href="{% url 'messaging:notifications' %}?notification_id={{ notification.id }}">{{ notification.message }}</a>
+          {% endif %}
+          <span class="notification-time">{{ notification.created_at|date:"M d, Y H:i" }}</span>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p>No notifications.</p>
+  {% endif %}
+
+  <br>
+  <a href="{% url 'home' %}">← Back to Home</a>
+</body>
+</html>
+
