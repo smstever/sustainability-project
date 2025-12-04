@@ -183,6 +183,71 @@
         .notification-bell.hidden {
             display: none;
         }
+        .posts-wrapper {
+            max-width: 1100px;
+            margin: 0 auto 50px;
+            padding: 0 5vw;
+        }
+        .posts-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            margin-bottom: 10px;
+        }
+        .posts-header h2 {
+            margin: 0;
+            font-size: 1rem;
+        }
+        .new-post-btn {
+            text-decoration: none;
+            background: var(--accent);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+        }
+        .new-post-btn:hover {
+            background: #1d4ed8;
+        }
+        .post-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 14px 16px 16px;
+            box-shadow: 0 10px 22px rgba(15, 23, 42, 0.04);
+            margin-bottom: 12px;
+        }
+        .post-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 8px;
+        }
+        .post-card-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .post-card-meta {
+            color: var(--muted);
+            font-size: 0.75rem;
+        }
+        .post-card-body {
+            margin-top: 6px;
+            font-size: 0.85rem;
+        }
+        .post-images {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .post-images img {
+            max-height: 110px;
+            border-radius: 10px;
+        }
     </style>
 </head>
 <body>
@@ -260,6 +325,71 @@
             </div>
         </aside>
     </main>
+
+    {% if request.user.is_authenticated %}
+    <section class="posts-wrapper">
+        <div class="posts-header">
+            <h2>Community Posts</h2>
+            <a href="{% url 'post_create' %}" class="new-post-btn">+ New Post</a>
+        </div>
+
+        {% if posts %}
+            {% for post in posts %}
+                <article class="post-card">
+                    <div class="post-card-header">
+                        <div>
+                            <div class="post-card-title">
+                                {{ post.title }}
+                                {% if post.is_public %}
+                                    <span style="font-size:0.8rem;">🌐</span>
+                                {% else %}
+                                    <span style="font-size:0.8rem;">🔒</span>
+                                {% endif %}
+                            </div>
+                            <div class="post-card-meta">
+                                By {{ post.author.username }}
+                                · {{ post.created_at|date:"M j, Y, g:i a" }}
+                            </div>
+                        </div>
+                        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+                            <a href="{% url 'post_detail' post.pk %}"
+                               style="font-size:0.75rem; text-decoration:none; color:var(--accent);">
+                               View
+                            </a>
+                            {% if post.author == request.user %}
+                                <form method="post" action="{% url 'post_delete' post.pk %}">
+                                    {% csrf_token %}
+                                    <button type="submit"
+                                            style="border:none; background:#fee2e2; color:#b91c1c; border-radius:999px; padding:3px 10px; font-size:0.7rem; cursor:pointer;">
+                                        Delete
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% if post.body %}
+                        <p class="post-card-body">
+                            {{ post.body|truncatechars:200 }}
+                        </p>
+                    {% endif %}
+
+                    {% if post.images.all %}
+                        <div class="post-images">
+                            {% for img in post.images.all %}
+                                <img src="{{ img.image.url }}" alt="Post image">
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </article>
+            {% endfor %}
+        {% else %}
+            <p class="muted" style="font-size:0.85rem;">
+                No posts yet. Be the first to share proof of your activities!
+            </p>
+        {% endif %}
+    </section>
+    {% endif %}
 
     {% if request.user.is_authenticated %}
     <script>

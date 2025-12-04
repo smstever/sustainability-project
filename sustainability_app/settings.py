@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     'django.contrib.sites',
     'storages',
     'onboarding',
+    'posts',
 ]
 
 MIDDLEWARE = [

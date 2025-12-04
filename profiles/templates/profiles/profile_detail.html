@@ -322,6 +322,31 @@
       </div>
     </section>
 
+    <section class="card">
+      <div class="profile-section-title">Recent posts</div>
+      {% if posts %}
+        <ul style="list-style:none; padding:0; margin:8px 0 0; display:flex; flex-direction:column; gap:8px;">
+          {% for post in posts %}
+            <li>
+              <a href="{% url 'post_detail' post.pk %}" style="text-decoration:none; color:#111827; font-size:0.9rem;">
+                {{ post.title }}
+                {% if post.is_public %}
+                  <span style="font-size:0.8rem; margin-left:4px;">🌐</span>
+                {% else %}
+                  <span style="font-size:0.8rem; margin-left:4px;">🔒</span>
+                {% endif %}
+              </a>
+              <div class="muted" style="font-size:0.78rem;">
+                {{ post.created_at|date:"M j, Y, g:i a" }}
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="muted">No posts yet.</p>
+      {% endif %}
+    </section>
+
     <a href="{% url 'home' %}" class="back-link">
       ← Back to Home
     </a>

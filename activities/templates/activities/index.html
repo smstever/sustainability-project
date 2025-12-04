@@ -229,11 +229,12 @@
                             <form method="POST" class="fav-form">
                                 {% csrf_token %}
                                 <input type="hidden" name="activity_id" value="{{ a.id }}">
+                                <label for="favorited">favorite</label>
                                 <input
                                     type="checkbox"
                                     name="favorited"
                                     value="true"
-                                    {% if a.favorited %}checked{% endif %}
+                                    {% if a.id in favorited %}checked{% endif %}
                                     onchange="this.form.submit();"
                                 >
                             </form>
