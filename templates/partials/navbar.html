@@ -180,11 +180,7 @@
               const bell = document.getElementById('notification-bell');
               const countSpan = document.getElementById('notification-count');
               countSpan.textContent = data.count;
-              if (data.count > 0) {
-                  bell.style.display = 'flex';
-              } else {
-                  bell.style.display = 'none';
-              }
+              bell.style.display = 'flex';
           });
   }
 
