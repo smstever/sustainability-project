@@ -112,7 +112,7 @@
     </a>
   {% endif %}
     <div class="brand">
-      <span>🏡 Sustainability Portal</span>
+      <a href="{% url 'home' %}" style="text-decoration: none; color: inherit;">🏡 Sustainability Portal</a>
       {% if request.user.is_authenticated %}
           <span class="badge">{{ role }}</span>
       {% endif %}
