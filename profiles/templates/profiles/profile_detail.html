@@ -34,7 +34,7 @@
     }
 
     main.profile-layout {
-      max-width: 900px;
+      max-width: 600px;
       margin: 0 auto;
       padding: 24px 5vw 40px;
       display: flex;
@@ -292,24 +292,11 @@
     <section class="card">
       <div class="profile-section-title">Account details</div>
       <div class="info-row">
-        <div>
-          <div class="info-item-label">Full name</div>
-          <div class="info-item-value">
-            {{ user.name }}
-          </div>
-        </div>
-
-        <div>
-          <div class="info-item-label">Username</div>
-          <div class="info-item-value">
-            {{ user.user.username }}
-          </div>
-        </div>
 
         <div>
           <div class="info-item-label">Email</div>
           <div class="info-item-value">
-            {{ user.user.email|default:"Not provided" }}
+            {{ user.user.username }}
           </div>
         </div>
 
