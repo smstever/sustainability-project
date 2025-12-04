@@ -1,6 +1,9 @@
 """
 Script to populate Activities and ActDescriptionOptions tables
-Run this script with: python manage.py shell < populate_activities.py
+Run this script by going into the django shell (python manage.py) and running:
+
+from activities.populate_activities import main
+main()
 """
 
 import os
