@@ -79,6 +79,7 @@ def input_data(request):
     error = ''
     clause = ""
     timespan = "all"
+    specified = "none"
 
     input_value = None
     if request.method == "POST":
@@ -115,8 +116,6 @@ def input_data(request):
             with connection.cursor() as cursor:
                 for r_id in remove_ids:
                     cursor.execute("DELETE FROM user_act_data WHERE id = %s;", [r_id])
-    else:
-        specified = ""
 
     activity = [{"title": Activities.objects.get(id=a_id).title, "topic": Activities.objects.get(id=a_id).topic}]
 
