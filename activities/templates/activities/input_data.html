@@ -180,26 +180,21 @@
 
             <div>
                 <h3>Previously Logged</h3>
-                <p class="hint">Click Entry to Edit Data</p>
                 <form method="POST">
                     {% csrf_token %}
                     <input type="radio" name="time" value="all" id="all"><label for="all">All Data</label>
                     <input type="radio" name="time" value="day" id="day"><label for="day">Today</label>
                     <input type="radio" name="time" value="week" id="week"><label for="week">This Week</label>
-                    <input type="radio" name="time" value="month" id="month"><input type="month" name="specified_month" id="specified_month"><label for="month">Month</label>
+                    <input type="radio" name="time" value="month" id="month"><input type="month" name="specified_month" value="{{ current_month }}" id="specified_month"><label for="month">Month</label>
                     <button type="submit">Filter</button>
                 </form>
                 <div class="error" id="invalid_month"></div>
                 
                 <script>
                     document.getElementById("{{ selected }}").checked = true;
-                    if ("{{ specified }}" && "{{ specified }}" >= "{{ joined }}")
+                    if ("{{ specified }}" != "none" && "{{ specified }}" >= "{{ joined }}")
                     {
                         document.getElementById("specified_month").value = "{{ specified }}";
-                    }
-                    else 
-                    {
-                        document.getElementById("specified_month").value = "{{ current_month }}";
                     }
                     if (document.getElementById("month").checked && "{{ specified }}" < "{{ joined }}")
                     {
