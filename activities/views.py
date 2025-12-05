@@ -22,7 +22,7 @@ def index(request):
     if search:
         activity = activity.filter(title__icontains=search)
 
-    topics= Activities.objects.values_list("topic", flat=True).distinct()
+    topics= Activities.objects.values_list("topic", flat=True).distinct().order_by('topic')
     filtered = request.GET.get('filter', 'all')
     if filtered != "all":
         topics = topics.filter(topic=filtered)
@@ -83,10 +83,10 @@ def input_data(request):
     input_value = None
     if request.method == "POST":
         input_value = request.POST.get('input')
-        description = request.POST.get('description', '')
+        desc = request.POST.get('description')
         remove_ids = request.POST.getlist('remove_ids')
         specified = ""
-        
+    
         timespan = request.POST.get('time')
         if timespan == "month":
             specified = request.POST.get('specified_month')
@@ -105,11 +105,12 @@ def input_data(request):
         elif timespan == "day":
             clause = " AND time_logged > now() - interval '1 day'"
 
-        if description and not input_value:
+        if desc and not input_value:
             error = "Input value must be entered"
         elif input_value:
-            with connection.cursor() as cursor:
-                cursor.execute("INSERT INTO user_act_data (userid, activity_id, input, description, time_logged) VALUES (%s, %s, %s, %s, NOW());", [userid, a_id, input_value, description])
+            if '.' in input_value:
+                input_value = input_value[0:input_value.index('.') + 1] + input_value[input_value.index('.') + 1:input_value.index('.') + 6]
+            UserActData.objects.create(user_id=userid, activity = Activities.objects.get(id=a_id), input = input_value, description = ActDescriptionOptions.objects.get(id=int(desc)), time_logged = datetime.now()).save()
         if remove_ids:
             with connection.cursor() as cursor:
                 for r_id in remove_ids:
@@ -117,62 +118,52 @@ def input_data(request):
     else:
         specified = ""
 
+    activity = [{"title": Activities.objects.get(id=a_id).title, "topic": Activities.objects.get(id=a_id).topic}]
+
     with connection.cursor() as cursor:
         cursor.execute("SELECT uad.id, uad.input, option.description, uad.time_logged FROM user_act_data uad JOIN act_description_options option ON uad.description = option.id WHERE uad.userid = %s AND uad.activity_id = %s" + clause + " ORDER BY uad.time_logged DESC;", [userid, a_id])
         rows = cursor.fetchall()
         prev_logged = [{"id": r[0], "input": r[1], "description": r[2],"time_logged": r[3]} for r in rows]
-
-        cursor.execute("SELECT title, topic FROM activities_activities WHERE id = %s;", [a_id])
-        rows = cursor.fetchone()
-        activity = [{"title": rows[0], "topic": rows[1]}]
 
     context = {"activity": activity, "description_options": description_options, "prev_logged": prev_logged, "error": error, "selected": timespan, "joined": joined, "current_month": current_month, "specified": specified}
     return render(request, "activities/input_data.html", context)
 
 def edit_data(request):
     entry_id = request.GET.get('entry_id')
-    description_options = ActDescriptionOptions.objects.filter(activity_id = entry_id).order_by("id")
+    user_entry = UserActData.objects.get(id=entry_id)
+    a_id = user_entry.activity.id
+    description_options = ActDescriptionOptions.objects.filter(activity_id = a_id).order_by("id")
     error = ''
 
-    with connection.cursor() as cursor:
-        cursor.execute("SELECT uad.id, uad.activity_id, uad.input, option.description, uad.time_logged FROM user_act_data uad JOIN act_description_options option ON uad.description = option.id WHERE uad.id = %s;", [entry_id])
-        rows = cursor.fetchone()
-        entry = [{"id": rows[0], "activity_id": rows[1], "input": rows[2], "description": rows[3],"time_logged": rows[4]}]
+    entry = [{"id": user_entry.id, "activity_id": user_entry.activity, "input": user_entry.input, "description": user_entry.description.description,"time_logged": user_entry.time_logged}]
+    activity = [{"title": Activities.objects.get(id=a_id).title, "topic": Activities.objects.get(id=a_id).topic}]
 
-        activity_id = entry[0]['activity_id']
-        cursor.execute("SELECT title, topic FROM activities_activities WHERE id = %s;", [activity_id])
-        rows = cursor.fetchone()
-        activity = [{"title": rows[0], "topic": rows[1]}]
-    
     if request.method == "POST":
         input_value = request.POST.get('new_input')
-        description = request.POST.get('new_description')
-        if input_value and description:
-            with connection.cursor() as cursor:
-                cursor.execute("UPDATE user_act_data SET input = %s, description = %s WHERE id = %s;", [input_value, description, entry_id])
-        elif input_value:
-            with connection.cursor() as cursor:
-                cursor.execute("UPDATE user_act_data SET input = %s WHERE id = %s;", [input_value, entry_id])
-        elif description:
-            with connection.cursor() as cursor:
-                cursor.execute("UPDATE user_act_data SET description = %s WHERE id = %s;", [description, entry_id])
+        desc = request.POST.get('new_description')
+        if input_value and '.' in input_value:
+            input_value = input_value[0:input_value.index('.') + 1] + input_value[input_value.index('.') + 1:input_value.index('.') + 6]
+
+        if input_value:
+            user_entry.input = input_value
+        if desc:
+            user_entry.description = ActDescriptionOptions.objects.get(id=int(desc))
+        user_entry.save()
         return redirect(f'/activities/edit_data/?entry_id={entry_id}')
         
-    context = {"activity": activity, "description_options": description_options, "entry": entry, "activity_id": activity_id, "error": error}
+    context = {"activity": activity, "description_options": description_options, "entry": entry, "activity_id": a_id, "error": error}
     return render(request, "activities/edit_data.html", context)
 
 def summary(request):
-    user_id = request.user.id
+    userid = request.user.id
     calender = {"January": [], "February": [], "March": [], "April": [], "May": [], "June": [], "July": [], "August": [], "September": [], "October": [], "November": [], "December": []}
     calender_name = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 
     with connection.cursor() as cursor:
-        cursor.execute("SELECT COUNT(id) FROM user_act_data WHERE userid = %s;", [user_id])
-        rows = cursor.fetchall()
-        total_logged = rows[0][0]
+        total_logged = UserActData.objects.filter(user_id = userid).count()
 
         for i in range(1, 13):
-            cursor.execute("SELECT COUNT(user_act_data.id), activities_activities.title, EXTRACT(MONTH FROM user_act_data.time_logged) AS month FROM user_act_data JOIN activities_activities ON user_act_data.activity_id = activities_activities.id WHERE user_act_data.userid = %s AND EXTRACT(MONTH FROM user_act_data.time_logged) = %s GROUP BY month, activities_activities.title ORDER BY month;", [user_id, i])
+            cursor.execute("SELECT COUNT(user_act_data.id), activities_activities.title, EXTRACT(MONTH FROM user_act_data.time_logged) AS month FROM user_act_data JOIN activities_activities ON user_act_data.activity_id = activities_activities.id WHERE user_act_data.userid = %s AND EXTRACT(MONTH FROM user_act_data.time_logged) = %s GROUP BY month, activities_activities.title ORDER BY month;", [userid, i])
             rows = cursor.fetchall()
             per_act = [{"count": r[0], "activity": r[1], "month": r[2]} for r in rows]
             month_name = calender_name[i - 1]

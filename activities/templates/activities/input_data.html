@@ -124,6 +124,27 @@
             flex: 1;
             font-size: 0.9rem;
         }
+        .error {
+            color: red;
+        }
+        .edit-button {
+            background-color: transparent;
+            border: 1px solid;
+            border-color: #1d4ed8;
+            padding: 3px 8px 4px;
+            border-radius: 999px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-left: 3px;
+        }
+        .remove-button {
+            background-color: red;
+            border-radius: 0.25;
+            padding: 3px 10px 3px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-right: 5px;
+        }
     </style>
     </head>
 
@@ -142,7 +163,7 @@
             <div>
                 <form method="POST" class="input-form">
                     {% csrf_token %}
-                     <input type="number" min="0" step="any" name="input" placeholder="Enter Numeric Value" value="{{ input }}">
+                     <input type="number" min="0" max="1000000" step="any" id="input" name="input" placeholder="Enter Numeric Value" value="{{ input }}">
                      {% if description_options %}
                         <select style="width:350px;" name="description" placeholder="Enter Metric or other Description">
                             {% for d in description_options %}
@@ -153,10 +174,9 @@
                      <button type="submit">Submit</button>
                 </form>
                 {% if error %}
-                <p>{{ error }}</p>
+                    <p class="error">{{ error }}</p>
                 {% endif %}
             </div>
-            
 
             <div>
                 <h3>Previously Logged</h3>
@@ -166,38 +186,46 @@
                     <input type="radio" name="time" value="all" id="all"><label for="all">All Data</label>
                     <input type="radio" name="time" value="day" id="day"><label for="day">Today</label>
                     <input type="radio" name="time" value="week" id="week"><label for="week">This Week</label>
-                    <input type="radio" name="time" value="month" id="month"><input type="month" name="specified_month" id="specified_month" min="{{ joined }}"><label for="month">Month</label>
-
-                    <script>
-                        document.getElementById("{{ selected }}").checked = true;
-                        if ("{{ specified }}")
-                        {
-                            document.getElementById("specified_month").value = "{{ specified }}";
-                        }
-                        else 
-                        {
-                            document.getElementById("specified_month").value = "{{ current_month }}";
-                        }
-                    </script>
-
+                    <input type="radio" name="time" value="month" id="month"><input type="month" name="specified_month" id="specified_month"><label for="month">Month</label>
                     <button type="submit">Filter</button>
                 </form>
+                <div class="error" id="invalid_month"></div>
                 
-                <form method="POST">
-                    {% csrf_token %}
-                    {% if prev_logged %}
-                        {% for l in prev_logged %} 
-                            <p>            
-                                <input type="checkbox" name="remove_ids" value="{{ l.id }}">
-                                <a style="text-decoration: none; color: black;" href="{% url 'activities:edit_data' %}?entry_id={{ l.id }}">{{ l.time_logged | date:'Y-m-d H:i'}}: {{ l.input }} - {{ l.description }}</a>
-                            </p>
-                        {% endfor %}
-                    {% else %}
-                        <p>No data logged yet</p>
-                    {% endif %}
-                    <button style="background-color: red;" type="submit">Delete</button>
-                    <p class="hint">Delete checked inputs permanently</p>
-                </form>
+                <script>
+                    document.getElementById("{{ selected }}").checked = true;
+                    if ("{{ specified }}" && "{{ specified }}" >= "{{ joined }}")
+                    {
+                        document.getElementById("specified_month").value = "{{ specified }}";
+                    }
+                    else 
+                    {
+                        document.getElementById("specified_month").value = "{{ current_month }}";
+                    }
+                    if (document.getElementById("month").checked && "{{ specified }}" < "{{ joined }}")
+                    {
+                        document.getElementById("invalid_month").innerHTML= "<p>Invalid Month Entered</p>";
+                    }
+                </script>
+
+                {% if prev_logged %}
+                    {% for l in prev_logged %} 
+                        <div style="display: flex; align-items: center;">   
+                            <form method="POST">
+                                {% csrf_token %}
+                                <button class="remove-button" name="remove_ids" value="{{ l.id }}" type="submit">x</button>
+                            </form>         
+                            <form method="POST" action="{% url 'activities:edit_data' %}?entry_id={{ l.id }}">
+                                {% csrf_token %}
+                                <p>
+                                    {{ l.time_logged | date:'Y-m-d H:i'}}: {{ l.input }} - {{ l.description }}
+                                    <button class="edit-button" name="l.id" value="{{ l.id }}">✏️</button>
+                                </p>
+                            </form>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p>No data logged yet</p>
+                {% endif %}
             </div>
         </div>
     </body>
