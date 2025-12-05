@@ -252,11 +252,6 @@
 </head>
 <body>
     {% include "partials/navbar.html" %}
-    {% if request.user.is_authenticated %}
-    <div id="notification-bell" class="notification-bell">
-        <span id="notification-count">0</span>
-    </div>
-    {% endif %}
     <main class="layout">
         <section class="main-card">
             <div class="welcome">

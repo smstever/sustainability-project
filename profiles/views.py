@@ -57,6 +57,12 @@ def profile_edit(request):
                 else:
                     user_profile.profile_picture = picture
 
+            # Notification preferences
+            user_profile.notify_messages = 'notify_messages' in request.POST
+            user_profile.notify_event_updates = 'notify_event_updates' in request.POST
+            user_profile.notify_mentions = 'notify_mentions' in request.POST
+            user_profile.notify_other = 'notify_other' in request.POST
+
             if not error:
                 user_profile.save()
                 return redirect('profiles:profile_detail', username=request.user.username)

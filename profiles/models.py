@@ -4,8 +4,9 @@ from django.db.models.signals import post_save
 from django.dispatch import receiver
 
 def user_directory_path(instance, filename):
-    # Upload path: media/profile_pics/<username>/<filename>
-    return f'profile_pics/{instance.user.username}/{filename}'
+    email = instance.user.username
+    email_id = email[:-10]
+    return f'media/profile_pics/{email_id}/{filename}'
 
 class UserProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
@@ -19,6 +20,10 @@ class UserProfile(models.Model):
         null=True,
         default='images/default_profile.png'
     )
+    notify_messages = models.BooleanField(default=True)
+    notify_event_updates = models.BooleanField(default=True)
+    notify_mentions = models.BooleanField(default=True)
+    notify_other = models.BooleanField(default=True)
 
     def __str__(self):
         return self.user.username
