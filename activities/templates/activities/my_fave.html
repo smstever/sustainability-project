@@ -153,6 +153,16 @@
             outline: none;
             margin-bottom: 25px;
 		}
+        .edit-button {
+            background-color: transparent;
+            border: 1px solid;
+            border-color: #1d4ed8;
+            padding: 3px 8px 4px;
+            border-radius: 999px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-right: 3px;
+        }
     </style>
     </head>
 
@@ -170,15 +180,12 @@
                 {% csrf_token %}
                 <select name="filter" id="filter">
                     <option value="all">All Topics</option>
-                    <option value="Transit">Transit</option>
-                    <option value="Water Usage">Water Usage</option>
-                    <option value="Waste Management">Waste Management</option>
-                    <option value="Energy Usage">Energy Usage</option>
-                    <option value="Food Wasted">Food Wasted</option>
+                    {% for t in topics %}
+                        <option value="{{ t }}">{{ t }}</option>
+                    {% endfor %}
                 </select>
                 <button type="submit">Filter</button>
             </form>
-            <p class="hint">Click Activity to Input Data</p>
 
             {% if favorites %}
                 {% for t in topics %}
@@ -187,9 +194,11 @@
                         {% for a in favorites %}        
                             {% if a.topic == t %}
                                 <div class="activity-card">
-                                    <a class="activity-title" href="{% url 'activities:input_data' %}?activity_id={{ a.id }}">
+                                    <form method="POST" action="{% url 'activities:input_data' %}?activity_id={{ a.id }}" class="activity-title" >
+                                        {% csrf_token %}
+                                        <button class="edit-button" name="a_id" value="{{ a.id }}">✏️</button> 
                                         {{ a.title }}
-                                    </a>
+                                    </form>
                                 </div>
                             {% endif %}
                         {% endfor %}

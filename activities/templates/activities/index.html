@@ -185,6 +185,16 @@
             box-shadow: 0 10px 25px rgba(15, 23, 42, 0.04);
             outline: none;
 		}
+        .edit-button {
+            background-color: transparent;
+            border: 1px solid;
+            border-color: #1d4ed8;
+            padding: 3px 8px 4px;
+            border-radius: 999px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-right: 3px;
+        }
     </style>
 </head>
 <body>
@@ -206,16 +216,13 @@
 			{% csrf_token %}
 			<select name="filter" id="filter">
 				<option value="all">All Topics</option>
-				<option value="Transit">Transit</option>
-				<option value="Water Usage">Water Usage</option>
-				<option value="Waste Management">Waste Management</option>
-				<option value="Energy Usage">Energy Usage</option>
-				<option value="Food Wasted">Food Wasted</option>
+                {% for t in topics %}
+                    <option value="{{ t }}">{{ t }}</option>
+                {% endfor %}
 			</select>
 			<button type="submit">Filter</button>
 		</form>
-
-        <p class="hint">Click an activity to input data. Check the box to favorite it.</p>
+        <br>
 
         {% for t in topics %}
             <div class="topic-block">
@@ -223,9 +230,12 @@
                 {% for a in activity %}
                     {% if a.topic == t %}
                         <div class="activity-card">
-                            <a class="activity-title" href="{% url 'activities:input_data' %}?activity_id={{ a.id }}">
+                            <form method="POST" action="{% url 'activities:input_data' %}?activity_id={{ a.id }}" class="activity-title" >
+                                {% csrf_token %}
+                                <button class="edit-button" name="a_id" value="{{ a.id }}">✏️</button> 
                                 {{ a.title }}
-                            </a>
+                            </form>
+
                             <form method="POST" class="fav-form">
                                 {% csrf_token %}
                                 <input type="hidden" name="activity_id" value="{{ a.id }}">
