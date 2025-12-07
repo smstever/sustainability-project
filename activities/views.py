@@ -11,12 +11,8 @@ from datetime import datetime
 def index(request):
     userid = request.user.id
     activity = Activities.objects.order_by("topic", "id")
-    with connection.cursor() as cursor:
-        cursor.execute("SELECT * FROM favorited_list WHERE userid = %s;", [userid])
-        rows = cursor.fetchone()
-        if(rows is None):
-            cursor.execute("INSERT INTO favorited_list (userid) VALUES (%s);", [userid])
-    favorited_list_id = FavoritedList.objects.get(user_id = userid).id
+    favorited_list, created = FavoritedList.objects.get_or_create(user_id=userid)
+    favorited_list_id = favorited_list.id
     favorited_acts = UserFavAct.objects.filter(favoritedList_id=favorited_list_id)
     search = request.GET.get('search', '')
     if search:

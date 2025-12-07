@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <title>Input Activity Data</title>
-        <style>
+<head>
+    <meta charset="UTF-8">
+    <title>Input Activity Data</title>
+    <style>
         :root {
             --bg: #f3f4f6;
             --card: #ffffff;
@@ -12,6 +12,7 @@
             --accent-soft: rgba(37, 99, 235, 0.12);
             --text: #1f2937;
             --muted: #6b7280;
+            --danger: #ef4444;
             --radius: 14px;
         }
 
@@ -27,7 +28,7 @@
             min-height: 100vh;
         }
 
-        /* --- NAVBAR (same as home page) --- */
+        /* NAVBAR (same as other pages) */
         .topbar {
             display: flex;
             justify-content: space-between;
@@ -65,7 +66,7 @@
             color: var(--text);
         }
 
-        /* --- PAGE CONTENT --- */
+        /* PAGE LAYOUT */
         .page {
             max-width: 1100px;
             margin: 30px auto 60px;
@@ -73,155 +74,410 @@
         }
 
         .page-title {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 14px;
-            margin-bottom: 16px;
+            margin-bottom: 18px;
         }
 
         h1 {
             margin: 0;
-            font-size: 1.5rem;
+            font-size: 1.6rem;
+        }
+
+        .subtitle {
+            margin-top: 6px;
+            font-size: 0.95rem;
+            color: var(--muted);
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr);
+            gap: 24px;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 18px;
+            padding: 18px 18px 20px;
+            box-shadow: 0 18px 30px rgba(15, 23, 42, 0.04);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .card-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+        }
+
+        .card-caption {
+            font-size: 0.8rem;
+            color: var(--muted);
         }
 
         button {
             background: var(--accent);
             border: none;
             color: #fff;
-            padding: 6px 14px 7px;
+            padding: 7px 16px;
             border-radius: 999px;
             font-weight: 500;
             cursor: pointer;
-        }
-
-        .hint {
-            font-size: 0.8rem;
-            color: var(--muted);
-            margin: 10px 0 20px;
-        }
-
-        @media (max-width: 720px) {
-            .page-title {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-        }
-        .input-form {
-            background: #fff;
-            border-radius: 999px;
+            font-size: 0.9rem;
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            padding: 4px 6px 4px 14px;
-            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.04);
-            border: 1px solid rgba(37, 99, 235, 0.08);
+            gap: 4px;
         }
-        .input-form input[type="number"] input[type="text"] {
-            border: none;
+        button:hover {
+            background: var(--accent-hover);
+        }
+
+        label {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        .field-group {
+            margin-bottom: 12px;
+        }
+
+        .field-inline {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        input[type="number"],
+        input[type="text"],
+        select,
+        input[type="month"] {
+            font-family: inherit;
+            font-size: 0.9rem;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.7);
+            padding: 7px 12px;
             outline: none;
-            background: transparent;
+            background: #f9fafb;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+        }
+
+        input[type="number"]:focus,
+        input[type="text"]:focus,
+        select:focus,
+        input[type="month"]:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.15);
+            background: #ffffff;
+        }
+
+        .error {
+            color: var(--danger);
+            font-size: 0.85rem;
+            margin-top: 6px;
+        }
+
+        /* Filter radio row */
+        .filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 14px;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .filter-option {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        .filter-option input[type="radio"] {
+            accent-color: var(--accent);
+        }
+
+        .logs-list {
+            margin-top: 10px;
+            max-height: 420px;
+            overflow-y: auto;
+        }
+
+        .log-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: 12px;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            background: #f9fafb;
+            margin-bottom: 8px;
+        }
+
+        .log-main {
             flex: 1;
             font-size: 0.9rem;
         }
-        .error {
-            color: red;
+
+        .log-meta {
+            font-size: 0.8rem;
+            color: var(--muted);
         }
+
+        .log-actions {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .remove-button {
+            background-color: #fee2e2;
+            color: var(--danger);
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid rgba(239, 68, 68, 0.65);
+            font-size: 0.8rem;
+        }
+        .remove-button:hover {
+            background-color: #ef4444;
+            color: #ffffff;
+            border-color: transparent;
+        }
+
         .edit-button {
             background-color: transparent;
-            border: 1px solid;
-            border-color: #1d4ed8;
-            padding: 3px 8px 4px;
+            border: 1px solid #1d4ed8;
+            color: #1d4ed8;
+            padding: 4px 10px;
             border-radius: 999px;
             font-weight: 500;
             cursor: pointer;
-            margin-left: 3px;
+            font-size: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
         }
-        .remove-button {
-            background-color: red;
-            border-radius: 0.25;
-            padding: 3px 10px 3px;
-            font-weight: 500;
-            cursor: pointer;
-            margin-right: 5px;
+        .edit-button:hover {
+            background-color: #1d4ed8;
+            color: #ffffff;
+        }
+
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+        .back-link-wrap {
+            margin-top: 4px;
+            margin-bottom: 18px;
+        }
+
+        .back-link {
+            font-size: 0.9rem;
+            color: var(--muted);
+            text-decoration: none;
+            transition: color 0.15s ease, text-decoration-color 0.15s ease;
+        }
+
+        .back-link:hover {
+            color: var(--text);
+            text-decoration: underline;
+            text-decoration-color: var(--text);
         }
     </style>
-    </head>
+</head>
 
-     <body>
-        <!-- NAVBAR -->
-        {% include "partials/navbar.html" %}
+<body>
+    <!-- NAVBAR -->
+    {% include "partials/navbar.html" %}
 
-        <!-- MAIN PAGE -->
-        <div class="page">
-            <div class="page-title">
+    <!-- MAIN PAGE -->
+    <div class="page">
+        <div class="page-title">
+            {% if activity %}
                 {% for a in activity %}
-                    <h1>{{ a.topic }}: {{ a.title }}</h1>
-                {% endfor %}
-            </div>
-
-            <div>
-                <form method="POST" class="input-form">
-                    {% csrf_token %}
-                     <input type="number" min="0" max="1000000" step="any" id="input" name="input" placeholder="Enter Numeric Value" value="{{ input }}">
-                     {% if description_options %}
-                        <select style="width:350px;" name="description" placeholder="Enter Metric or other Description">
-                            {% for d in description_options %}
-                                <option value="{{ d.id }}">{{ d.description}}</option>
-                            {% endfor %}
-                        </select>
+                    {% if forloop.first %}
+                        <h1>Log Activity Data</h1>
+                        <div class="subtitle">
+                            {{ a.topic }} &middot; <strong>{{ a.title }}</strong>
+                        </div>
                     {% endif %}
-                     <button type="submit">Submit</button>
-                </form>
-                {% if error %}
-                    <p class="error">{{ error }}</p>
-                {% endif %}
-            </div>
+                {% endfor %}
+            {% else %}
+                <h1>Log Activity Data</h1>
+            {% endif %}
+        </div>
 
-            <div>
-                <h3>Previously Logged</h3>
+        <div class="layout">
+            <!-- LEFT: NEW ENTRY -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Add a new entry</div>
+                    <div class="card-caption">Track how this activity changes over time.</div>
+                </div>
+
                 <form method="POST">
                     {% csrf_token %}
-                    <input type="radio" name="time" value="all" id="all"><label for="all">All Data</label>
-                    <input type="radio" name="time" value="day" id="day"><label for="day">Today</label>
-                    <input type="radio" name="time" value="week" id="week"><label for="week">This Week</label>
-                    <input type="radio" name="time" value="month" id="month"><input type="month" name="specified_month" value="{{ current_month }}" id="specified_month"><label for="month">Month</label>
-                    <button type="submit">Filter</button>
+
+                    <div class="field-group">
+                        <label for="input">Value</label>
+                        <input
+                            type="number"
+                            min="0"
+                            max="1000000"
+                            step="any"
+                            id="input"
+                            name="input"
+                            placeholder="Enter numeric value (e.g., 15.5)"
+                            value="{{ input }}"
+                            style="width: 100%;"
+                        >
+                    </div>
+
+                    {% if description_options %}
+                        <div class="field-group">
+                            <label for="description">Description / metric</label>
+                            <select id="description" name="description" style="width: 100%;">
+                                {% for d in description_options %}
+                                    <option value="{{ d.id }}">{{ d.description }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    {% endif %}
+
+                    {% if error %}
+                        <p class="error">{{ error }}</p>
+                    {% endif %}
+
+                    <button type="submit">
+                        Save entry
+                    </button>
                 </form>
-                <div class="error" id="invalid_month"></div>
-                
+            </div>
+
+            <!-- RIGHT: HISTORY / FILTERS -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Previously logged</div>
+                    <div class="card-caption">Filter and review your past entries.</div>
+                </div>
+
+                <form method="POST" style="margin-bottom: 8px;">
+                    {% csrf_token %}
+                    <div class="filter-row">
+                        <label class="filter-option">
+                            <input type="radio" name="time" value="all" id="all">
+                            <span>All data</span>
+                        </label>
+                        <label class="filter-option">
+                            <input type="radio" name="time" value="day" id="day">
+                            <span>Today</span>
+                        </label>
+                        <label class="filter-option">
+                            <input type="radio" name="time" value="week" id="week">
+                            <span>This week</span>
+                        </label>
+                        <label class="filter-option">
+                            <input type="radio" name="time" value="month" id="month">
+                            <span>Month</span>
+                        </label>
+                        <input
+                            type="month"
+                            name="specified_month"
+                            value="{{ current_month }}"
+                            id="specified_month"
+                            style="margin-left: 4px;"
+                        >
+                        <button type="submit">Apply</button>
+                    </div>
+                    <div class="error" id="invalid_month"></div>
+                </form>
+
                 <script>
-                    document.getElementById("{{ selected }}").checked = true;
-                    if ("{{ specified }}" != "none" && "{{ specified }}" >= "{{ joined }}")
-                    {
-                        document.getElementById("specified_month").value = "{{ specified }}";
-                    }
-                    if (document.getElementById("month").checked && "{{ specified }}" < "{{ joined }}")
-                    {
-                        document.getElementById("invalid_month").innerHTML= "<p>Invalid Month Entered</p>";
-                    }
+                    (function () {
+                        const selectedId = "{{ selected }}";
+                        const specified = "{{ specified }}";
+                        const joined = "{{ joined }}";
+
+                        if (selectedId) {
+                            const radio = document.getElementById(selectedId);
+                            if (radio) {
+                                radio.checked = true;
+                            }
+                        }
+
+                        if (specified !== "none" && specified >= joined) {
+                            const monthInput = document.getElementById("specified_month");
+                            if (monthInput) {
+                                monthInput.value = specified;
+                            }
+                        }
+
+                        if (document.getElementById("month")?.checked && specified < joined) {
+                            document.getElementById("invalid_month").innerHTML =
+                                "<p>Invalid month entered.</p>";
+                        }
+                    })();
                 </script>
 
-                {% if prev_logged %}
-                    {% for l in prev_logged %} 
-                        <div style="display: flex; align-items: center;">   
-                            <form method="POST">
-                                {% csrf_token %}
-                                <button class="remove-button" name="remove_ids" value="{{ l.id }}" type="submit">x</button>
-                            </form>         
-                            <form method="POST" action="{% url 'activities:edit_data' %}?entry_id={{ l.id }}">
-                                {% csrf_token %}
-                                <p>
-                                    {{ l.time_logged | date:'Y-m-d H:i'}}: {{ l.input }} - {{ l.description }}
-                                    <button class="edit-button" name="l.id" value="{{ l.id }}">✏️</button>
-                                </p>
-                            </form>
-                        </div>
-                    {% endfor %}
-                {% else %}
-                    <p>No data logged yet</p>
-                {% endif %}
+                <div class="logs-list">
+                    {% if prev_logged %}
+                        {% for l in prev_logged %}
+                            <div class="log-row">
+                                <div class="log-main">
+                                    <div>
+                                        {{ l.input }} – {{ l.description }}
+                                    </div>
+                                    <div class="log-meta">
+                                        {{ l.time_logged|date:'Y-m-d H:i' }}
+                                    </div>
+                                </div>
+
+                                <div class="log-actions">
+                                    <!-- Remove -->
+                                    <form method="POST">
+                                        {% csrf_token %}
+                                        <button class="remove-button"
+                                                name="remove_ids"
+                                                value="{{ l.id }}"
+                                                type="submit">
+                                            ✕
+                                        </button>
+                                    </form>
+
+                                    <!-- Edit -->
+                                    <form method="POST"
+                                          action="{% url 'activities:edit_data' %}?entry_id={{ l.id }}">
+                                        {% csrf_token %}
+                                        <button class="edit-button" name="l.id" value="{{ l.id }}">
+                                            ✏️ Edit
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p style="font-size: 0.9rem; color: var(--muted); margin-top: 4px;">
+                            No data logged yet. Add your first entry on the left.
+                        </p>
+                    {% endif %}
+                </div>
             </div>
         </div>
-    </body>
+        <div class="back-link-wrap">
+            <a href="{% url 'activities:index' %}" class="back-link">← Back to Activities</a>
+        </div>
+    </div>
+</body>
 </html>
