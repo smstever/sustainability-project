@@ -45,7 +45,7 @@ def get_chat(user, target_user):
 def send_message(user, target_user, message):
   print("send called")
   if not User.objects.filter(username=user).exists():
-        return None
+      return None
   if not User.objects.filter(username=target_user).exists():
       return None
   
