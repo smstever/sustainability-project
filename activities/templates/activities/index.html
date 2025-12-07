@@ -13,6 +13,7 @@
             --text: #1f2937;
             --muted: #6b7280;
             --radius: 14px;
+            --heart: #ec4899;
         }
 
         * {
@@ -116,12 +117,6 @@
             background: var(--accent-hover);
         }
 
-        .hint {
-            font-size: 0.8rem;
-            color: var(--muted);
-            margin: 10px 0 20px;
-        }
-
         .topic-block {
             margin-bottom: 22px;
         }
@@ -154,12 +149,122 @@
             color: #111827;
             font-weight: 500;
         }
+
+        /* Edit button styling */
+        .edit-button {
+            background-color: transparent;
+            border: 1px solid #1d4ed8;
+            color: #1d4ed8;
+            padding: 3px 10px 4px;
+            border-radius: 999px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-right: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+        }
+
+        .edit-button:hover {
+            background-color: #1d4ed8;
+            color: #ffffff;
+            border-color: transparent;
+            transform: translateY(-0.5px);
+            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
+        }
+
+        /* Filters */
+        select {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #fff;
+            border: 1px solid rgba(37, 99, 235, 0.08);
+            border-radius: 999px;
+            gap: 8px;
+            padding: 4px 6px 4px 14px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.04);
+            outline: none;
+        }
+
+        /* Favorite heart area */
         .fav-form {
             margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
         }
-        .fav-form input[type="checkbox"] {
-            transform: scale(1.25);
+
+        .fav-checkbox {
+            display: none;
+        }
+
+        .fav-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .fav-message {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--heart);
+            opacity: 0;
+            transform: translateY(4px);
+        }
+
+        .fav-heart {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 999px;
             cursor: pointer;
+            border: 1px solid rgba(148, 163, 184, 0.5);
+            background: #f9fafb;
+            transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+        }
+
+        .fav-heart:hover {
+            background: #fee2f2;
+            border-color: var(--heart);
+            transform: translateY(-0.5px);
+        }
+
+        .heart-icon::before {
+            content: "♡";
+            font-size: 1.1rem;
+            line-height: 1;
+            color: #9ca3af;
+        }
+
+        .fav-checkbox:checked + .fav-wrapper .heart-icon::before {
+            content: "♥";
+            color: var(--heart);
+        }
+
+        .fav-checkbox:checked + .fav-wrapper .fav-heart {
+            background: #fdf2f8;
+            border-color: rgba(236, 72, 153, 0.7);
+        }
+
+        .fav-message.show {
+            animation: fav-fade 0.9s ease-out forwards;
+        }
+
+        @keyframes fav-fade {
+            0% {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            25% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-4px);
+            }
         }
 
         @media (max-width: 720px) {
@@ -174,34 +279,11 @@
                 flex-wrap: wrap;
             }
         }
-
-		select {
-			font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-			background: #fff;
-            border: 1px solid rgba(37, 99, 235, 0.08);
-			border-radius: 999px;
-            gap: 8px;
-            padding: 4px 6px 4px 14px;
-            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.04);
-            outline: none;
-		}
-        .edit-button {
-            background-color: transparent;
-            border: 1px solid;
-            border-color: #1d4ed8;
-            padding: 3px 8px 4px;
-            border-radius: 999px;
-            font-weight: 500;
-            cursor: pointer;
-            margin-right: 3px;
-        }
     </style>
 </head>
 <body>
-    <!-- NAVBAR -->
     {% include "partials/navbar.html" %}
 
-    <!-- MAIN PAGE -->
     <div class="page">
         <div class="page-title">
             <h1>Activities</h1>
@@ -209,19 +291,19 @@
                 {% csrf_token %}
                 <input type="search" name="search" placeholder="Find activity..." value="{{ search }}">
                 <button type="submit">Search</button>
-            </form>	
-		</div>
-		
-		<form method="GET">
-			{% csrf_token %}
-			<select name="filter" id="filter">
-				<option value="all">All Topics</option>
+            </form>
+        </div>
+
+        <form method="GET">
+            {% csrf_token %}
+            <select name="filter" id="filter">
+                <option value="all">All Topics</option>
                 {% for t in topics %}
-                    <option value="{{ t }}">{{ t }}</option>
+                    <option value="{{ t }}" {% if t == current_filter %}selected{% endif %}>{{ t }}</option>
                 {% endfor %}
-			</select>
-			<button type="submit">Filter</button>
-		</form>
+            </select>
+            <button type="submit">Filter</button>
+        </form>
         <br>
 
         {% for t in topics %}
@@ -229,30 +311,88 @@
                 <div class="topic-title">{{ t }}</div>
                 {% for a in activity %}
                     {% if a.topic == t %}
-                        <div class="activity-card">
-                            <form method="POST" action="{% url 'activities:input_data' %}?activity_id={{ a.id }}" class="activity-title" >
-                                {% csrf_token %}
-                                <button class="edit-button" name="a_id" value="{{ a.id }}">✏️</button> 
-                                {{ a.title }}
-                            </form>
+                    <div class="activity-card">
+                        <!-- Edit button + title -->
+                        <form method="POST"
+                              action="{% url 'activities:input_data' %}?activity_id={{ a.id }}"
+                              class="activity-title">
+                            {% csrf_token %}
+                            <button class="edit-button" name="a_id" value="{{ a.id }}">
+                                ✏️ <span>Add</span>
+                            </button>
+                            {{ a.title }}
+                        </form>
 
-                            <form method="POST" class="fav-form">
-                                {% csrf_token %}
-                                <input type="hidden" name="activity_id" value="{{ a.id }}">
-                                <label for="favorited">favorite</label>
-                                <input
-                                    type="checkbox"
-                                    name="favorited"
-                                    value="true"
-                                    {% if a.id in favorited %}checked{% endif %}
-                                    onchange="this.form.submit();"
-                                >
-                            </form>
-                        </div>
+                        <!-- Favorite heart -->
+                        <form method="POST" class="fav-form" action="{% url 'activities:index' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="activity_id" value="{{ a.id }}">
+
+                            <input
+                                type="checkbox"
+                                id="favorited-{{ a.id }}"
+                                name="favorited"
+                                value="true"
+                                class="fav-checkbox"
+                                {% if a.id in favorited %}checked{% endif %}
+                            >
+
+                            <div class="fav-wrapper">
+                                <span class="fav-message">Favorited!</span>
+                                <label for="favorited-{{ a.id }}" class="fav-heart">
+                                    <span class="heart-icon"></span>
+                                </label>
+                            </div>
+                        </form>
+                    </div>
                     {% endif %}
                 {% endfor %}
             </div>
         {% endfor %}
     </div>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const favForms = document.querySelectorAll(".fav-form");
+
+        favForms.forEach((form) => {
+            const checkbox = form.querySelector(".fav-checkbox");
+            const message = form.querySelector(".fav-message");
+            const csrfInput = form.querySelector("input[name='csrfmiddlewaretoken']");
+            const activityInput = form.querySelector("input[name='activity_id']");
+
+            if (!checkbox || !csrfInput || !activityInput) return;
+
+            checkbox.addEventListener("change", function (e) {
+                e.preventDefault();
+
+                const url = form.getAttribute("action") || window.location.pathname;
+                const formData = new FormData();
+                formData.append("csrfmiddlewaretoken", csrfInput.value);
+                formData.append("activity_id", activityInput.value);
+
+                if (checkbox.checked) {
+                    formData.append("favorited", "true");
+                }
+
+                fetch(url, {
+                    method: "POST",
+                    body: formData,
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest"
+                    }
+                }).catch((err) => {
+                    console.error("Favorite toggle failed:", err);
+                });
+
+                if (checkbox.checked && message) {
+                    message.classList.remove("show");
+                    void message.offsetWidth; // restart animation
+                    message.classList.add("show");
+                }
+            });
+        });
+    });
+    </script>
 </body>
 </html>
