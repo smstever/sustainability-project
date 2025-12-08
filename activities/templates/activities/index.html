@@ -312,38 +312,40 @@
                 {% for a in activity %}
                     {% if a.topic == t %}
                     <div class="activity-card">
-                        <!-- Edit button + title -->
-                        <form method="POST"
-                              action="{% url 'activities:input_data' %}?activity_id={{ a.id }}"
-                              class="activity-title">
-                            {% csrf_token %}
-                            <button class="edit-button" name="a_id" value="{{ a.id }}">
-                                ✏️ <span>Add</span>
-                            </button>
-                            {{ a.title }}
-                        </form>
+                        {% if request.user.is_authenticated %}
+                            <!-- Edit button + title -->
+                            <form method="POST"
+                                  action="{% url 'activities:input_data' %}?activity_id={{ a.id }}"
+                                  class="activity-title">
+                                {% csrf_token %}
+                                <button class="edit-button" name="a_id" value="{{ a.id }}">
+                                    ✏️ <span>Add</span>
+                                </button>
+                                {{ a.title }}
+                            </form>
 
-                        <!-- Favorite heart -->
-                        <form method="POST" class="fav-form" action="{% url 'activities:index' %}">
-                            {% csrf_token %}
-                            <input type="hidden" name="activity_id" value="{{ a.id }}">
+                            <!-- Favorite heart -->
+                            <form method="POST" class="fav-form" action="{% url 'activities:index' %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="activity_id" value="{{ a.id }}">
 
-                            <input
-                                type="checkbox"
-                                id="favorited-{{ a.id }}"
-                                name="favorited"
-                                value="true"
-                                class="fav-checkbox"
-                                {% if a.id in favorited %}checked{% endif %}
-                            >
+                                <input
+                                    type="checkbox"
+                                    id="favorited-{{ a.id }}"
+                                    name="favorited"
+                                    value="true"
+                                    class="fav-checkbox"
+                                    {% if favorited and a.id in favorited %}checked{% endif %}
+                                >
 
-                            <div class="fav-wrapper">
-                                <span class="fav-message">Favorited!</span>
-                                <label for="favorited-{{ a.id }}" class="fav-heart">
-                                    <span class="heart-icon"></span>
-                                </label>
-                            </div>
-                        </form>
+                                <div class="fav-wrapper">
+                                    <span class="fav-message">Favorited!</span>
+                                    <label for="favorited-{{ a.id }}" class="fav-heart">
+                                        <span class="heart-icon"></span>
+                                    </label>
+                                </div>
+                            </form>
+                        {% endif %}
                     </div>
                     {% endif %}
                 {% endfor %}
