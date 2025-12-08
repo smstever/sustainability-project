@@ -1,7 +1,7 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.models import User, Group
-from profiles.models import UserProfile
+from django.db.models import Q
 from posts.models import Post
 
 def home(request):
@@ -9,6 +9,7 @@ def home(request):
         Post.objects
         .select_related("author")
         .prefetch_related("images")
+        .filter(Q(is_public=True) | Q(author=request.user))
         .order_by("-created_at")[:20]
     )
 
