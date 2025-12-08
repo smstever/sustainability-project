@@ -42,3 +42,6 @@ def delete_post(request, pk):
         return redirect("home")
 
     return redirect("post_detail", pk=pk)
+
+def post_admin(request):
+    return render(request, "posts/post_admin.html")
