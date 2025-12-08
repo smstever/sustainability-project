@@ -279,6 +279,12 @@
                 flex-wrap: wrap;
             }
         }
+
+        .activity-title-text {
+            flex: 1;
+            text-align: left;
+            font-weight: 500;
+        }
     </style>
 </head>
 <body>
@@ -323,7 +329,11 @@
                                 </button>
                             </form>
                         {% endif %}
-                        {{ a.title }}
+
+                        <div class="activity-title-text">
+                            {{ a.title }}
+                        </div>
+
                         {% if request.user.is_authenticated %}
                             <!-- Favorite heart -->
                             <form method="POST" class="fav-form" action="{% url 'activities:index' %}">
