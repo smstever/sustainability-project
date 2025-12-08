@@ -6,7 +6,7 @@ from django.dispatch import receiver
 def user_directory_path(instance, filename):
     email = instance.user.username
     email_id = email[:-10]
-    return f'media/profile_pics/{email_id}/{filename}'
+    return f'profile_pics/{email_id}/{filename}'
 
 class UserProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
