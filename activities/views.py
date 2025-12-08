@@ -9,11 +9,16 @@ from datetime import datetime
 # Source: Adapted from Stack Overflow post "How to get all values for a certain field in django ORM?"
 #   (https://stackoverflow.com/questions/55237205/how-to-get-all-values-for-a-certain-field-in-django-orm)
 def index(request):
-    userid = request.user.id
+    favorited_list = None
+    favorited_acts = UserFavAct.objects.none()
+
+    if request.user.is_authenticated:
+        userid = request.user.id
+        favorited_list, created = FavoritedList.objects.get_or_create(user_id=userid)
+        favorited_list_id = favorited_list.id
+        favorited_acts = UserFavAct.objects.filter(favoritedList_id=favorited_list_id)
+
     activity = Activities.objects.order_by("topic", "id")
-    favorited_list, created = FavoritedList.objects.get_or_create(user_id=userid)
-    favorited_list_id = favorited_list.id
-    favorited_acts = UserFavAct.objects.filter(favoritedList_id=favorited_list_id)
     search = request.GET.get('search', '')
     if search:
         activity = activity.filter(title__icontains=search)
@@ -23,7 +28,7 @@ def index(request):
     if filtered != "all":
         topics = topics.filter(topic=filtered)
 
-    if request.method == 'POST':
+    if request.method == 'POST' and request.user.is_authenticated:
         a_id = request.POST.get('activity_id')
         if a_id:
             if(bool(request.POST.get('favorited'))):
