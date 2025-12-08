@@ -147,9 +147,9 @@
           </a>
 
           {% if request.user.is_staff %}
-              <a href="{% url 'profiles:profile_list' %}"
+              <a href="{% url 'admin_dash:admin_dash' %}"
                  class="{% if request.resolver_match.url_name == 'profile_list' %}active{% endif %}">
-                 All Profiles
+                 Admin
               </a>
           {% endif %}
 
