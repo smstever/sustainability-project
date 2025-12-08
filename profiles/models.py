@@ -25,6 +25,8 @@ class UserProfile(models.Model):
     notify_mentions = models.BooleanField(default=True)
     notify_other = models.BooleanField(default=True)
 
+    has_completed_onboarding = models.BooleanField(default=False)
+
     def __str__(self):
         return self.user.username
 
