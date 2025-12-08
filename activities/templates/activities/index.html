@@ -321,9 +321,10 @@
                                 <button class="edit-button" name="a_id" value="{{ a.id }}">
                                     ✏️ <span>Add</span>
                                 </button>
-                                {{ a.title }}
                             </form>
-
+                        {% endif %}
+                        {{ a.title }}
+                        {% if request.user.is_authenticated %}
                             <!-- Favorite heart -->
                             <form method="POST" class="fav-form" action="{% url 'activities:index' %}">
                                 {% csrf_token %}
