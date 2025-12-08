@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Admin</title>
+  <title>All Profiles</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <style>
@@ -64,10 +64,42 @@
       gap: 16px;
     }
 
+    .list-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      text-decoration: none;
+      color: var(--text);
+      transition: background 0.15s ease;
+    }
+
+    .list-row:hover {
+      background: #eef2ff;
+    }
+
     .avatar-sm img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+    }
+
+    .card-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .card-name {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .card-description {
+      font-size: 0.82rem;
+      color: var(--muted);
     }
 
     .back-link {
@@ -96,11 +128,17 @@
     </header>
 
     <section class="card">
-        <a href="{% url 'profiles:profile_list' %}">
-            User List
+        <a href="{% url 'profiles:profile_list' %}" class="list-row">
+            <div class="card-info">
+                <span class="card-name">Manage Users</span>
+                <span class="card-description">View a list of all users</span>
+            </div>
         </a>
-        <a href="{% url 'posts:post_admin' %}">
-            Flagged Posts
+        <a href="{% url 'posts:post_admin' %}" class="list-row">
+            <div class="card-info">
+                <span class="card-name">Flagged Posts</span>
+                <span class="card-description">View a list of flagged posts</span>
+            </div>
         </a>
     </section>
 
