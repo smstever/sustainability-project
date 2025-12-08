@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     'storages',
     'onboarding',
     'posts',
+    'admin_dash',
 ]
 
 MIDDLEWARE = [

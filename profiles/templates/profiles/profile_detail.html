@@ -315,7 +315,7 @@
         <ul style="list-style:none; padding:0; margin:8px 0 0; display:flex; flex-direction:column; gap:8px;">
           {% for post in posts %}
             <li>
-              <a href="{% url 'post_detail' post.pk %}" style="text-decoration:none; color:#111827; font-size:0.9rem;">
+              <a href="{% url 'posts:post_detail' post.pk %}" style="text-decoration:none; color:#111827; font-size:0.9rem;">
                 {{ post.title }}
                 {% if post.is_public %}
                   <span style="font-size:0.8rem; margin-left:4px;">🌐</span>
