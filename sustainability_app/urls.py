@@ -33,6 +33,7 @@ urlpatterns = [
     path('admin-actions/reinstate/<str:username>/', reinstate_user, name='reinstate_user'),
     path("messages/", include("messaging.urls")),
     path("posts/", include("posts.urls")),
+    path("admin_dash/", include("admin_dash.urls")),
 ]
 
 if settings.DEBUG:
