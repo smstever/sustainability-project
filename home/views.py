@@ -5,13 +5,26 @@ from django.db.models import Q
 from posts.models import Post
 
 def home(request):
-    posts = (
+    base_qs = (
         Post.objects
         .select_related("author")
         .prefetch_related("images")
-        .filter(Q(is_public=True) | Q(author=request.user))
-        .order_by("-created_at")[:20]
     )
+
+    if request.user.is_authenticated:
+        # Logged-in: show public posts + this user's private posts
+        posts = (
+            base_qs
+            .filter(Q(is_public=True) | Q(author=request.user))
+            .order_by("-created_at")[:20]
+        )
+    else:
+        # Not logged in: only show public posts, no FK comparisons to AnonymousUser
+        posts = (
+            base_qs
+            .filter(is_public=True)
+            .order_by("-created_at")[:20]
+        )
 
     return render(request, "home/home.html", {
         "posts": posts,
