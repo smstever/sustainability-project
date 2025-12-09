@@ -30,8 +30,9 @@ def home(request):
         .filter(Q(is_public=True) | Q(author=request.user))
         .order_by("-created_at")[:20]
     )
+    user = get_object_or_404(UserProfile, user__username=request.user.username)
 
-    return render(request, "home/home.html", {"posts": posts})
+    return render(request, "home/home.html", {"posts": posts, "author_user" : user})
 
 
 @login_required

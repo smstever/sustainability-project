@@ -5,6 +5,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 
 from .forms import PostForm, ReportForm
 from .models import Post, PostImage, PostFlag
+from profiles.models import UserProfile
 
 
 @login_required
@@ -32,7 +33,8 @@ def create_post(request):
 
 def post_detail(request, pk):
     post = get_object_or_404(Post, pk=pk)
-    return render(request, "posts/post_detail.html", {"post": post})
+    user = get_object_or_404(UserProfile, username=post.author)
+    return render(request, "posts/post_detail.html", {"post": post, "author_user" : user})
 
 
 @login_required
