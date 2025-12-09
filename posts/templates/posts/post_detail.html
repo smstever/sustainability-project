@@ -210,9 +210,11 @@
 
                 {% if request.user != post.author %}
                     <div class="pill-actions">
-                        <a href="{% url 'posts:post_report' post.pk %}" class="pill-btn danger">
-                            Report
-                        </a>
+                        <form method="post" action="{% url 'posts:post_report' post.pk %}">
+                            {% csrf_token %}
+                            {{ form.as_p }}
+                            <button type="submit" class="pill-btn danger">Report</button>
+                        </form>
                     </div>
                 {% endif %}
 
