@@ -1,8 +1,10 @@
+from django.contrib import messages
+from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 
-from .forms import PostForm
-from .models import Post, PostImage
+from .forms import PostForm, ReportForm
+from .models import Post, PostImage, PostFlag
 
 
 @login_required
@@ -43,5 +45,54 @@ def delete_post(request, pk):
 
     return redirect("post_detail", pk=pk)
 
+@login_required
+def flag_post(request, pk):
+    post = get_object_or_404(Post, pk=pk)
+
+    if request.method == "POST":
+        reason = request.POST.get("reason", "")
+        PostFlag.objects.create(
+            post=post,
+            flagged_by=request.user,
+            reason=reason,
+        )
+        messages.success(request, "Your report has been submitted.")
+
+    return redirect("posts:post_detail", pk=pk)
+
+@login_required
+def post_report(request, pk):
+    post = get_object_or_404(Post, pk=pk)
+
+    if request.method == "POST":
+        form = ReportForm(request.POST)
+        if form.is_valid():
+            PostFlag.objects.create(
+                post=post,
+                flagged_by=request.user,
+                reason=form.cleaned_data["reason"],
+            )
+            messages.success(request, "Your report has been submitted.")
+            return redirect("posts:post_detail", pk=pk)
+    else:
+        form = ReportForm()
+
+    return render(request, "posts/report_post.html", {"form": form, "post": post})
+
+@staff_member_required
 def post_admin(request):
-    return render(request, "posts/post_admin.html")
+    flags = PostFlag.objects.filter(resolved=False).order_by("-created_at")
+    return render(request, "posts/post_admin.html", {"flags": flags})
+
+@staff_member_required
+def resolve_flag(request, flag_id):
+    flag = get_object_or_404(PostFlag, id=flag_id)
+    flag.resolved = True
+    flag.save()
+    return redirect("posts:post_admin")
+
+@staff_member_required
+def delete_post_admin(request, post_id):
+    post = get_object_or_404(Post, id=post_id)
+    post.delete()
+    return redirect("posts:post_admin")
