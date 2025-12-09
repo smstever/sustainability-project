@@ -65,18 +65,20 @@
     <p class="muted">Browse posts that have been reported.</p>
 
     {% for flag in flags %}
-    <div class="card">
-      <h3>{{ flag.post.title }}</h3>
-      <p style="color: var(--muted);">Flagged by: {{ flag.flagged_by.username }}</p>
-      {% if flag.reason %}
-      <p><strong>Reason:</strong> {{ flag.reason }}</p>
-      {% endif %}
+        {% if flag.post and flag.flagged_by %}
+            <div class="card">
+              <h3>{{ flag.post.title }}</h3>
+              <p style="color: var(--muted);">Flagged by: {{ flag.flagged_by.username }}</p>
+              {% if flag.reason %}
+              <p><strong>Reason:</strong> {{ flag.reason }}</p>
+              {% endif %}
 
-      <a href="{% url 'posts:resolve_flag' flag.id %}" class="btn btn-success">Mark Resolved</a>
-      <a href="{% url 'posts:delete_post_admin' flag.post.id %}" class="btn btn-danger">Delete Post</a>
-      <a href="{% url 'posts:post_detail' flag.post.id %}" class="btn btn-secondary">View Post</a>
+              <a href="{% url 'posts:resolve_flag' flag.id %}" class="btn btn-success">Mark Resolved</a>
+              <a href="{% url 'posts:delete_post_admin' flag.post.id %}" class="btn btn-danger">Delete Post</a>
+              <a href="{% url 'posts:post_detail' flag.post.id %}" class="btn btn-secondary">View Post</a>
 
-    </div>
+            </div>
+        {% endif %}
     {% empty %}
     <p>No flagged posts.</p>
     {% endfor %}
