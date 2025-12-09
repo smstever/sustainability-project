@@ -309,7 +309,7 @@
                     {% if request.user.is_authenticated %}
                         <li><a href="{% url 'activities:my_fave' %}">→ My Favorites</a></li>
                         <li><a href="{% url 'activities:data_summary' %}">→ Data Summary</a></li>
-                        <li><a href="{% url 'profiles:profile_detail' request.user.username %}">→ My profile</a></li>
+                        <li><a href="{% url 'profiles:profile_detail' request.user.username %}">→ My Profile</a></li>
                         {% if request.user.is_staff %}
                             <li><a href="{% url 'admin_dash:admin_dash' %}">→ Admin Actions</a></li>
                         {% endif %}
