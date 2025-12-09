@@ -84,17 +84,22 @@
             margin: 0;
             font-size: 1.5rem;
         }
-
-        button {
+         button {
             background: var(--accent);
             border: none;
             color: #fff;
-            padding: 6px 14px 7px;
+            padding: 7px 16px;
             border-radius: 999px;
             font-weight: 500;
             cursor: pointer;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
         }
-
+        button:hover {
+            background: var(--accent-hover);
+        }
         .hint {
             font-size: 0.8rem;
             color: var(--muted);
@@ -112,22 +117,72 @@
                 align-items: flex-start;
             }
         }
-        .input-form {
-            background: #fff;
-            border-radius: 999px;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 4px 6px 4px 14px;
-            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.04);
-            border: 1px solid rgba(37, 99, 235, 0.08);
+        label {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-bottom: 4px;
+            display: block;
         }
-        .input-form input[type="number"] input[type="text"] {
-            border: none;
-            outline: none;
-            background: transparent;
-            flex: 1;
+        .card {
+            background: var(--card);
+            border-radius: 18px;
+            padding: 18px 18px 20px;
+            box-shadow: 0 18px 30px rgba(15, 23, 42, 0.04);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .card-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+        }
+        .card-caption {
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+        .field-group {
+            margin-bottom: 12px;
+        }
+        .back-link-wrap {
+            margin-top: 4px;
+            margin-bottom: 18px;
+        }
+        .back-link {
             font-size: 0.9rem;
+            color: var(--muted);
+            text-decoration: none;
+            transition: color 0.15s ease, text-decoration-color 0.15s ease;
+        }
+        .back-link:hover {
+            color: var(--text);
+            text-decoration: underline;
+            text-decoration-color: var(--text);
+        }
+        input[type="number"],
+        input[type="text"],
+        select {
+            width: 100%;
+            font-family: inherit;
+            font-size: 0.9rem;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.7);
+            padding: 7px 12px;
+            outline: none;
+            background: #f9fafb;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+            margin-bottom: 15px;
+        }
+        input[type="number"]:focus,
+        input[type="text"]:focus,
+        select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.15);
+            background: #ffffff;
         }
     </style>
     </head>
@@ -144,28 +199,34 @@
                 {% endfor %}
             </div>
 
-            <div>
-                <h2>Edit Logged Information</h2>
-                <h3>            
+            <div class="card">
+                <h2 class="card-title">Edit Logged Information</h2>
+                <h3 class="card-title">            
                     {% for e in entry %}
                         {{ e.time_logged | date:'Y-m-d H:i'}}: {{ e.input }} - {{ e.description }}
                     {% endfor %}
                 </h3>
-                <form method="POST" class="input-form">
+                <form method="POST" class="field-group">
                     {% csrf_token %}     
-                    <input type="number" min="0" max="1000000" step="any" name="new_input" placeholder="Enter Numeric Value" value="{{ new_input }}">
+                    <label for="new_input">Value</label>
+                    <input type="number" min="0" max="1000000" step="any" name="new_input" placeholder="Enter numeric value (e.g., 15.5)" value="{{ new_input }}">
+
                     {% if description_options %}
-                        <select style="width:350px;" name="new_description" placeholder="Enter Metric or other Description">
-                            {% for d in description_options %}
-                                <option value="{{ d.id }}">{{ d.description}}</option>
-                            {% endfor %}
-                        </select>
+                        <div class="field-group">
+                            <label for="new_description">Description / metric</label>
+                            <select name="new_description" placeholder="Enter Metric or other Description">
+                                {% for d in description_options %}
+                                    <option value="{{ d.id }}">{{ d.description}}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
                     {% endif %}
-                    <button type="submit">Submit</button>
+                    <button type="submit">Save entry</button>
                 </form>
             </div>
-
-            <a class="hint" href="{% url 'activities:input_data' %}?activity_id={{ activity_id }}">Click to Return to Activity Input Page</a>
+            <div class="back-link-wrap">
+                <a href="{% url 'activities:input_data' %}?activity_id={{ activity_id }}" class="back-link">← Back to Activity Input Page</a>
+            </div>
         </div>
     </body>
 </html>
