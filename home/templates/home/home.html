@@ -305,13 +305,13 @@
             <div class="side-card">
                 <div class="section-title">Shortcuts</div>
                 <ul style="list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:8px;">
-                    <li><a href="{% url 'activities:index' %}">→ Browse activities</a></li>
+                    <li><a href="{% url 'activities:index' %}">→ Browse Activities</a></li>
                     {% if request.user.is_authenticated %}
-                        <li><a href="{% url 'activities:my_fave' %}">→ My favorites</a></li>
-                        <li><a href="{% url 'activities:data_summary' %}">→ Data summary</a></li>
+                        <li><a href="{% url 'activities:my_fave' %}">→ My Favorites</a></li>
+                        <li><a href="{% url 'activities:data_summary' %}">→ Data Summary</a></li>
                         <li><a href="{% url 'profiles:profile_detail' request.user.username %}">→ My profile</a></li>
                         {% if request.user.is_staff %}
-                            <li><a href="{% url 'profiles:profile_list' %}">→ Manage users</a></li>
+                            <li><a href="{% url 'admin_dash:admin_dash' %}">→ Admin Actions</a></li>
                         {% endif %}
                     {% else %}
                         <li><a href="{% url 'login' %}">→ Login to manage</a></li>
