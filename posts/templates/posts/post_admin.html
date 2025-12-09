@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Flagged Posts</title>
+
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --text: #1f2937;
+      --muted: #6b7280;
+      --radius: 14px;
+    }
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #e5edff 0%, #f3f4f6 50%, #f3f4f6 100%);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 30px 5vw;
+    }
+
+    .card {
+      width: 700px;
+      background: var(--card);
+      padding: 5px 2vw 20px 2vw;
+      border-radius: var(--radius);
+      box-shadow: 0 18px 35px rgba(0,0,0,0.05);
+      margin-bottom: 20px;
+    }
+
+    .btn {
+      padding: 6px 12px;
+      border-radius: 10px;
+      text-decoration: none;
+      display: inline-block;
+      margin-right: 8px;
+    }
+
+    .btn-success { background: #ccffcc; color: #008000; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; }
+    .btn-secondary { background: #e5e7eb; color: #1f2937; }
+  </style>
+</head>
+
+<body>
+  {% include "partials/navbar.html" %}
+
+  <div class="container">
+    <h1>Flagged Posts</h1>
+    <p class="muted">Browse posts that have been reported.</p>
+
+    {% for flag in flags %}
+    <div class="card">
+      <h3>{{ flag.post.title }}</h3>
+      <p style="color: var(--muted);">Flagged by: {{ flag.flagged_by.username }}</p>
+      {% if flag.reason %}
+      <p><strong>Reason:</strong> {{ flag.reason }}</p>
+      {% endif %}
+
+      <a href="{% url 'posts:resolve_flag' flag.id %}" class="btn btn-success">Mark Resolved</a>
+      <a href="{% url 'posts:delete_post_admin' flag.post.id %}" class="btn btn-danger">Delete Post</a>
+      <a href="{% url 'posts:post_detail' flag.post.id %}" class="btn btn-secondary">View Post</a>
+
+    </div>
+    {% empty %}
+    <p>No flagged posts.</p>
+    {% endfor %}
+  </div>
+
+</body>
+</html>
