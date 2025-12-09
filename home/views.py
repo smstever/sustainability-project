@@ -11,7 +11,6 @@ def home(request):
         .select_related("author")
         .prefetch_related("images")
     )
-
     if not request.user.is_authenticated:
         posts = (
             base_qs
@@ -29,9 +28,7 @@ def home(request):
         .filter(Q(is_public=True) | Q(author=request.user))
         .order_by("-created_at")[:20]
     )
-    return render(request, "home/home.html", {
-        "posts": posts,
-    })
+    return render(request, "home/home.html", {"posts": posts})
 
 @login_required
 def suspended(request):
