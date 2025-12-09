@@ -1,5 +1,5 @@
 from django import forms
-from .models import Post
+from .models import Post, PostFlag
 
 
 class PostForm(forms.ModelForm):
@@ -14,4 +14,14 @@ class PostForm(forms.ModelForm):
         model = Post
         fields = ["title", "body", "is_public"]
 
+class ReportForm(forms.ModelForm):
+    reason = forms.CharField(
+        widget=forms.Textarea(attrs={"placeholder": "Describe why you are reporting this post..."}),
+        label="Reason for reporting",
+        max_length=1000,
+        required=True
+    )
 
+    class Meta:
+        model = PostFlag
+        fields = ["reason"]
