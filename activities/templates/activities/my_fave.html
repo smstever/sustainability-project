@@ -157,6 +157,7 @@
             background-color: transparent;
             border: 1px solid;
             border-color: #1d4ed8;
+            color: #1d4ed8;
             padding: 3px 8px 4px;
             border-radius: 999px;
             font-weight: 500;
@@ -196,7 +197,7 @@
                                 <div class="activity-card">
                                     <form method="POST" action="{% url 'activities:input_data' %}?activity_id={{ a.id }}" class="activity-title" >
                                         {% csrf_token %}
-                                        <button class="edit-button" name="a_id" value="{{ a.id }}">✏️</button> 
+                                        <button class="edit-button" name="a_id" value="{{ a.id }}">✏️ <span>Add</span></button> 
                                         {{ a.title }}
                                     </form>
                                 </div>
