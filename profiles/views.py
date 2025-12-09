@@ -1,11 +1,17 @@
 from django.contrib.admin.views.decorators import staff_member_required
 from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
 from .models import UserProfile
 from posts.models import Post
+from django.contrib.auth.models import Group
 
 @staff_member_required
 def profile_list(request):
     users = UserProfile.objects.all()
+    suspended_group, _ = Group.objects.get_or_create(name="Suspended")
+
+    for profile in users:
+        profile.is_suspended = profile.user.groups.filter(id=suspended_group.id).exists()
     return render(request, 'profiles/profile_list.html', {'users': users})
 
 
@@ -75,3 +81,34 @@ def profile_edit(request):
         })
 
     return render(request, 'profiles/profile_edit.html', {'user_profile': user_profile})
+
+@staff_member_required
+def toggle_user_suspension(request, username):
+    """
+    Add/remove the user from the 'Suspended' group.
+    Middleware will handle blocking them from the app.
+    """
+    user_profile = get_object_or_404(UserProfile, username=username)
+    target_user = user_profile.user
+
+    if request.method == "POST":
+        suspended_group, _ = Group.objects.get_or_create(name="Suspended")
+
+        if request.user == target_user:
+            messages.error(request, "You cannot suspend your own account.")
+            return redirect("profiles:profile_list")
+
+        if target_user.groups.filter(id=suspended_group.id).exists():
+            target_user.groups.remove(suspended_group)
+            target_user.is_active = True
+            target_user.save()
+            messages.success(request, f"{target_user.username} has been reinstated.")
+        else:
+            target_user.is_active = True
+            target_user.groups.add(suspended_group)
+            target_user.save()
+            messages.warning(request, f"{target_user.username} has been suspended.")
+
+        return redirect("profiles:profile_list")
+
+    return redirect("profiles:profile_list")
