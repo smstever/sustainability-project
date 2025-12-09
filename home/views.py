@@ -2,7 +2,10 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.models import User, Group
 from django.db.models import Q
+<<<<<<< HEAD
 from profiles.models import UserProfile
+=======
+>>>>>>> origin/main
 from posts.models import Post
 
 
