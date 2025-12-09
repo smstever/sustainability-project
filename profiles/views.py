@@ -1,8 +1,9 @@
+from django.contrib.admin.views.decorators import staff_member_required
 from django.shortcuts import render, redirect, get_object_or_404
 from .models import UserProfile
 from posts.models import Post
 
-
+@staff_member_required
 def profile_list(request):
     users = UserProfile.objects.all()
     return render(request, 'profiles/profile_list.html', {'users': users})
