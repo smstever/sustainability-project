@@ -139,13 +139,24 @@
       padding: 6px 14px;
       font-size: 0.8rem;
       cursor: pointer;
-      background: #fee2e2;
-      color: #b91c1c;
       font-weight: 500;
       transition: background 0.15s ease, transform 0.1s ease;
     }
-    .ban-button:hover {
+
+    .ban-button.suspend {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+    .ban-button.suspend:hover {
       background: #fecaca;
+      transform: translateY(-1px);
+    }
+    .ban-button.reinstate {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .ban-button.reinstate:hover {
+      background: #bbf7d0;
       transform: translateY(-1px);
     }
   </style>
@@ -177,7 +188,7 @@
           <form method="post"
                 action="{% url 'profiles:toggle_user_suspension' user.username %}">
             {% csrf_token %}
-            <button type="submit" class="ban-button">
+            <button type="submit" class="ban-button {% if user.is_suspended %}reinstate{% else %}suspend{% endif %}">
               {% if user.is_suspended %}
                 Reinstate
               {% else %}
