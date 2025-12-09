@@ -371,9 +371,10 @@
                     class="conversation-link"
                     type="button"
                     data-username="{{ conv.username }}"
+                    data-user-display-name="{{ conv.user_display_name }}"
                     data-conversation-id="{{ conv.conversation_id }}"
                     data-url="{% url 'messaging:chat' username=conv.username %}">
-                    {{ conv.username }}
+                    {{ conv.user_display_name }}
                   </button>
                   <button
                     class="delete-btn"
@@ -397,7 +398,7 @@
             Enter a username to open a new chat.
           </p>
           <form id="start-chat-form">
-            <input type="text" id="username-input" placeholder="Enter username" required/>
+            <input type="text" id="username-input" placeholder="Enter email" required/>
             <input type="submit" value="Chat"/>
           </form>
         </div>
@@ -410,12 +411,13 @@
       id="chat-card"
       data-conversation-id="{{ conversation_id|default:'' }}"
       data-username="{{ user|default:'' }}"
+      data-user-display-name="{{ user_display_name|default:'' }}"
     >
       <div class="conversation-header">
         <div>
           <h2 id="chat-username">
             {% if user %}
-              {{ user }}
+              {{ user_display_name }}
             {% else %}
               {% if conversations %}
                 Select a user
@@ -546,6 +548,9 @@
     }
     function getCurrentUsername() {
       return chatCard.getAttribute('data-username');
+    }
+    function getCurrentDisplayName() {
+        return chatCard.getAttribute('data-user-display-name');
     }
 
     async function muteCurrentConversation() {
@@ -772,12 +777,14 @@
 
         const data = await response.json();
         const convId = data.conversation_id;
+        const userDisplayName = data.user_display_name;
         const msgs = data.messages || [];
 
         chatCard.setAttribute('data-conversation-id', convId || '');
         chatCard.setAttribute('data-username', username);
+        chatCard.setAttribute('data-user-display-name', userDisplayName);
 
-        chatUsernameEl.textContent = username;
+        chatUsernameEl.textContent = userDisplayName;
         chatPillEl.textContent = 'Direct chat';
 
         if (chatMenuWrapper) {
@@ -790,7 +797,7 @@
           chatForm.style.display = 'flex';
         }
         if (convId) {
-          ensureConversationInList(username, convId);
+          ensureConversationInList(username, userDisplayName, convId);
         }
         renderMessages(msgs);
         if ("is_blocked" in data) {
@@ -880,7 +887,7 @@
       if (!chatWindow) return;
       chatWindow.scrollTop = chatWindow.scrollHeight;
     }
-    function ensureConversationInList(username, conversationId) {
+    function ensureConversationInList(username, userDisplayName, conversationId) {
       const list = document.getElementById('conversation-list');
       if (!list) return;
 
@@ -900,11 +907,12 @@
       btn.type = 'button';
       btn.className = 'conversation-link';
       btn.dataset.username = username;
+      btn.dataset.userDisplayName = userDisplayName
       btn.dataset.conversationId = conversationId;
 
       const base = `{% url 'messaging:chat' username='__USERNAME__' %}`;
       btn.dataset.url = base.replace('__USERNAME__', encodeURIComponent(username));
-      btn.textContent = username;
+      btn.textContent = userDisplayName;
 
       const deleteBtn = document.createElement('button');
       deleteBtn.type = 'button';

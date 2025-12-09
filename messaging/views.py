@@ -5,6 +5,8 @@ from django.contrib.auth.models import User
 from django.contrib import messages as django_messages
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
+
+from profiles.models import UserProfile
 from .models import *
 
 def messages(request):
@@ -15,11 +17,13 @@ def messages(request):
   for user in users:
     conversation = Conversations.objects.filter(participants__contains=[request.user.username, user]).first()
     if conversation:
+      user_profile = get_object_or_404(UserProfile, username=user)
       conversations.append({
         'username': user,
+        'user_display_name': user_profile.name,
         'conversation_id': conversation.id
       })
-  
+
   return render(request, 'messaging/messages.html', {"conversations": conversations})
 
 def chat(request, username):
@@ -55,16 +59,20 @@ def chat(request, username):
           blocker=request.user,
           blocked__username=username
       ).exists()
+      user_profile = get_object_or_404(UserProfile, username=username)
       return JsonResponse({
           "username": username,
+          "user_display_name": user_profile.name,
           "conversation_id": conversation_id,
           "messages": chat_history or [],
       })
 
     conversations = _build_conversation_list(request.user)
+    user_profile = get_object_or_404(UserProfile, username=username)
     return render(request, 'messaging/messages.html', {
         "conversations": conversations,
         "user": username,
+        "user_display_name": user_profile.name,
         "conversation_id": conversation_id,
         "chat_messages": chat_history or [],
     })
@@ -78,25 +86,18 @@ def _build_conversation_list(current_user):
             participants__contains=[current_user.username, other_username]
         ).first()
         if conversation:
+            user_profile = get_object_or_404(UserProfile, username=other_username)
             conversations.append({
                 'username': other_username,
+                'user_display_name': user_profile.name,
                 'conversation_id': conversation.id
             })
     return conversations
 
-def messages(request):
-    conversations = _build_conversation_list(request.user)
-
-    return render(request, 'messaging/messages.html', {
-        "conversations": conversations,
-        "user": None,                 # no active chat yet
-        "conversation_id": None,
-        "chat_messages": [],          # right bubble empty
-    })
-
 def send(request):
   print('post received')
   user = request.user.username
+  user_profile = get_object_or_404(UserProfile, username=user)
   target_user = request.POST.get("target_user")
   message = request.POST.get("message")
 
