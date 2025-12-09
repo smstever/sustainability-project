@@ -131,12 +131,7 @@
             padding: 6px 14px;
             border-radius: 999px;
             text-decoration: none;
-            border: 1px solid #e5e7eb;
-            color: #374151;
-            background: #f9fafb;
-        }
-        .pill-btn:hover {
-            background: #f3f4f6;
+            border: 1px solid;
         }
         .pill-btn.danger {
             border-color: #fecaca;
@@ -145,6 +140,14 @@
         }
         .pill-btn.danger:hover {
             background: #fecaca;
+        }
+        .pill-btn.green {
+            border-color: #a2eea2;
+            background: #ccffcc;
+            color: #008000;
+        }
+        .pill-btn.green:hover {
+            background: #a2eea2
         }
     </style>
 </head>
@@ -219,6 +222,26 @@
                 {% endif %}
 
                 {% if request.user == post.author %}
+                    {% if post.is_public == True %}
+                        <div class="pill-actions">
+                            <form method="post" action="{% url 'posts:post_private' post.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="pill-btn danger">
+                                    Private post
+                                </button>
+                            </form>
+                        </div>
+                    {% endif %}
+                    {% if post.is_public == False %}
+                        <div class="pill-actions">
+                            <form method="post" action="{% url 'posts:post_unprivate' post.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="pill-btn green">
+                                    Unprivate post
+                                </button>
+                            </form>
+                        </div>
+                    {% endif %}
                     <div class="pill-actions">
                         <form method="post" action="{% url 'posts:post_delete' post.pk %}">
                             {% csrf_token %}

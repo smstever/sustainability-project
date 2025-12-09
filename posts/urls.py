@@ -9,6 +9,8 @@ urlpatterns = [
     path("<int:pk>/report/", views.post_report, name="post_report"),
 
     path("<int:pk>/delete/", views.delete_post, name="post_delete"),
+    path("<int:pk>/private/", views.post_private, name="post_private"),
+    path("<int:pk>/unprivate/", views.post_unprivate, name="post_unprivate"),
     path("<int:pk>/flag/", views.flag_post, name="flag_post"),
 
     path("post_admin/", views.post_admin, name="post_admin"),

@@ -61,6 +61,26 @@ def flag_post(request, pk):
     return redirect("posts:post_detail", pk=pk)
 
 @login_required
+def post_private(request, pk):
+    post = get_object_or_404(Post, pk=pk, author=request.user)
+
+    if request.method == "POST":
+        post.is_public = False
+        post.save()
+
+    return redirect("posts:post_detail", pk=pk)
+
+@login_required
+def post_unprivate(request, pk):
+    post = get_object_or_404(Post, pk=pk, author=request.user)
+
+    if request.method == "POST":
+        post.is_public = True
+        post.save()
+
+    return redirect("posts:post_detail", pk=pk)
+
+@login_required
 def post_report(request, pk):
     post = get_object_or_404(Post, pk=pk)
 
