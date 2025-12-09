@@ -21,15 +21,9 @@ def home(request):
         return render(request, "home/home.html", {
             "posts": posts,
         })
-
-    # Logged in: make sure profile exists
     profile, _ = UserProfile.objects.get_or_create(user=request.user)
-
-    # If they haven’t finished onboarding, send them there
     if not profile.has_completed_onboarding:
         return redirect("onboarding:start")
-
-    # Logged in + completed onboarding: show public + their private posts
     posts = (
         base_qs
         .filter(Q(is_public=True) | Q(author=request.user))
