@@ -68,6 +68,11 @@
     .back-link:hover {
       text-decoration: underline;
     }
+
+    .text {
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
   </style>
 </head>
 
@@ -80,7 +85,7 @@
     {% if messages %}
       <div style="margin-bottom: 12px;">
         {% for message in messages %}
-          <div style="padding: 10px 14px; border-radius: 12px; background: #ccffcc; color: #006400; margin-bottom: 6px;">
+          <div style="padding: 10px 14px; border-radius: 12px; background: #ccffcc; color: #006400; margin-bottom: 6px; word-wrap: break-word; overflow-wrap: break-word;">
             {{ message }}
           </div>
         {% endfor %}
@@ -90,10 +95,10 @@
     {% for flag in flags %}
         {% if flag.post and flag.flagged_by %}
             <div class="card">
-              <h3>{{ flag.post.title }}</h3>
-              <p style="color: var(--muted);">Flagged by: {{ flag.flagged_by.username }}</p>
+              <h3 class="text">{{ flag.post.title }}</h3>
+              <p style="color: var(--muted);">Flagged by: {{ flag.flagged_by.username }} on {{ flag.created_at }}</p>
               {% if flag.reason %}
-              <p><strong>Reason:</strong> {{ flag.reason }}</p>
+              <p class="text"><strong>Reason:</strong> {{ flag.reason }}</p>
               {% endif %}
 
               <a href="{% url 'posts:resolve_flag' flag.id %}" class="btn btn-success">Mark Resolved</a>

@@ -229,6 +229,8 @@
             display: flex;
             align-items: center;
             gap: 6px;
+            word-wrap: break-word;
+            overflow-wrap: anywhere;
         }
         .post-card-meta {
             color: var(--muted);
@@ -247,6 +249,18 @@
         .post-images img {
             max-height: 110px;
             border-radius: 10px;
+        }
+        .back-link {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          color: var(--muted);
+          text-decoration: none;
+          margin-top: 4px;
+        }
+
+        .back-link:hover {
+          text-decoration: underline;
         }
     </style>
 </head>
@@ -342,7 +356,10 @@
                                 {% endif %}
                             </div>
                             <div class="post-card-meta">
-                                By {{ post.author.userprofile.name }}
+                                By
+                                <a href="{% url 'profiles:profile_detail' post.author.userprofile.username %}" class="back-link">
+                                  {{ post.author.userprofile.name }}
+                                </a>
                                 · {{ post.created_at|date:"M j, Y, g:i a" }}
                             </div>
                         </div>

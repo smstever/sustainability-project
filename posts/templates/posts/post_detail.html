@@ -48,6 +48,8 @@
             margin: 0;
             font-size: 1.25rem;
             font-weight: 600;
+            word-wrap: break-word;
+            overflow-wrap: anywhere;
         }
 
         .muted {
@@ -149,6 +151,20 @@
         .pill-btn.green:hover {
             background: #a2eea2
         }
+
+        .back-link {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          font-size: 0.85rem;
+          color: var(--muted);
+          text-decoration: none;
+          margin-top: 4px;
+        }
+
+        .back-link:hover {
+          text-decoration: underline;
+        }
     </style>
 </head>
 <body>
@@ -176,7 +192,10 @@
                         {% endif %}
                     </h1>
                     <p class="muted meta">
-                        By {{ author_user.name }}
+                        By
+                        <a href="{% url 'profiles:profile_detail' author_user.username %}" class="back-link">
+                          {{ author_user.name }}
+                        </a>
                         · {{ post.created_at|date:"M j, Y, g:i a" }}
                     </p>
                 </div>
