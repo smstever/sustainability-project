@@ -201,7 +201,7 @@
               <p class="flag-meta">
                 Flagged by
                 <a href="{% url 'profiles:profile_detail' flag.flagged_by.username %}" class="back-link">
-                  {{ flag.flagged_by.username }}
+                  {{ flag.flagged_by.userprofile.name }}
                 </a>
                 on {{ flag.created_at }}
               </p>
