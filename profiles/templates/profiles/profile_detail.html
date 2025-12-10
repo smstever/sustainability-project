@@ -229,6 +229,11 @@
       .info-row {
         grid-template-columns: 1fr;
       }
+
+      .text {
+        word-wrap: break-word;
+        overflow-wrap: anywhere;
+      }
     }
   </style>
 </head>
@@ -310,12 +315,14 @@
           {% for post in posts %}
             <li>
               <a href="{% url 'posts:post_detail' post.pk %}" style="text-decoration:none; color:#111827; font-size:0.9rem;">
-                {{ post.title }}
-                {% if post.is_public %}
-                  <span style="font-size:0.8rem; margin-left:4px;">🌐</span>
-                {% else %}
-                  <span style="font-size:0.8rem; margin-left:4px;">🔒</span>
-                {% endif %}
+                <div class="text">
+                  {{ post.title }}
+                  {% if post.is_public %}
+                    <span style="font-size:0.8rem; margin-left:4px;">🌐</span>
+                  {% else %}
+                    <span style="font-size:0.8rem; margin-left:4px;">🔒</span>
+                  {% endif %}
+                </div>
               </a>
               <div class="muted" style="font-size:0.78rem;">
                 {{ post.created_at|date:"M j, Y, g:i a" }}
