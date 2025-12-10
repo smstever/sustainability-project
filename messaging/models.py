@@ -3,6 +3,9 @@ from django.contrib.auth.models import User
 from django.contrib.postgres.fields import ArrayField
 import json
 
+from profiles.models import UserProfile
+
+
 class Conversations(models.Model):
     participants = ArrayField(
         models.CharField(max_length=255),
@@ -22,7 +25,10 @@ class Conversations(models.Model):
 
     def get_display_name(self, exclude_user=None):
         if self.is_group:
-            other_participants = [p for p in self.participants if p != exclude_user]
+            filtered_usernames = [p for p in self.participants if p != exclude_user]
+            profiles = UserProfile.objects.filter(user__username__in=filtered_usernames)
+            username_to_name = {p.user.username: p.name for p in profiles}
+            other_participants = [username_to_name.get(u, u) for u in filtered_usernames]
             return ", ".join(other_participants[:3]) + (f" +{len(other_participants) - 3}" if len(other_participants) > 3 else "")
         else:
             other = [p for p in self.participants if p != exclude_user]

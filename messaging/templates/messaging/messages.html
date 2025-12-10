@@ -587,7 +587,7 @@
       
       <div class="participants-list" id="participants-list" style="{% if not is_group %}display: none;{% endif %}">
         {% if participants %}
-          Participants: {{ participants|join:", " }}
+          Participants: {{ display_name }}, {{ request.user.userprofile.name }} (self)
         {% endif %}
       </div>
 
