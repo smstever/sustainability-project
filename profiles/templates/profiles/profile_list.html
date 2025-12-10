@@ -171,6 +171,16 @@
       <p class="muted">Browse and view all user profiles.</p>
     </header>
 
+    {% if messages %}
+      <div style="margin-bottom: 12px;">
+        {% for message in messages %}
+          <div style="padding: 10px 14px; border-radius: 12px; background: #ccffcc; color: #006400; margin-bottom: 6px;">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
     <section class="card">
       {% for user in users %}
         <div class="profile-row-wrapper">
