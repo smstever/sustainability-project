@@ -68,6 +68,7 @@ def populate_description_options(activities):
         'Showered': ['minutes', 'hours'],
         'Dishwasher Ran': ['times in day'],
         'Recycled plastic/metal/glass/cardboard': ['total items'],
+        'Reused item': ['total items'],
         'Lights on': ['minutes', 'hours'],
         'Heating/Cooling Used': ['BTUs'],
         'Meat Consumed': ['grams', 'kilograms'],
