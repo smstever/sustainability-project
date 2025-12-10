@@ -109,12 +109,16 @@ def post_admin(request):
 @staff_member_required
 def resolve_flag(request, flag_id):
     flag = get_object_or_404(PostFlag, id=flag_id)
+    title = flag.post.title
     flag.resolved = True
     flag.save()
+    messages.success(request, "{} has been marked as resolved.".format(title))
     return redirect("posts:post_admin")
 
 @staff_member_required
 def delete_post_admin(request, post_id):
     post = get_object_or_404(Post, id=post_id)
+    title = post.title
     post.delete()
+    messages.success(request, "{} has been deleted.".format(title))
     return redirect("posts:post_admin")

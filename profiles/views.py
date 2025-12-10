@@ -90,6 +90,7 @@ def toggle_user_suspension(request, username):
     """
     user_profile = get_object_or_404(UserProfile, username=username)
     target_user = user_profile.user
+    display_name = user_profile.name
 
     if request.method == "POST":
         suspended_group, _ = Group.objects.get_or_create(name="Suspended")
@@ -102,12 +103,12 @@ def toggle_user_suspension(request, username):
             target_user.groups.remove(suspended_group)
             target_user.is_active = True
             target_user.save()
-            messages.success(request, f"{target_user.username} has been reinstated.")
+            messages.success(request, f"{display_name} has been reinstated.")
         else:
             target_user.is_active = True
             target_user.groups.add(suspended_group)
             target_user.save()
-            messages.warning(request, f"{target_user.username} has been suspended.")
+            messages.warning(request, f"{display_name} has been suspended.")
 
         return redirect("profiles:profile_list")
 

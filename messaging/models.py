@@ -48,6 +48,8 @@ def send_message(user, target_user, message):
       return None
   if not User.objects.filter(username=target_user).exists():
       return None
+  if user == target_user:
+      return None
   
   # Check if user is blocked
   if Block.objects.filter(
