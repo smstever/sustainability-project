@@ -459,54 +459,6 @@
       filter: brightness(0.95);
     }
 
-    /* Add member modal */
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: rgba(0, 0, 0, 0.5);
-      z-index: 100;
-      justify-content: center;
-      align-items: center;
-    }
-    .modal-overlay.show {
-      display: flex;
-    }
-    .modal {
-      background: white;
-      padding: 24px;
-      border-radius: var(--radius);
-      width: 90%;
-      max-width: 400px;
-    }
-    .modal h3 {
-      margin: 0 0 16px;
-    }
-    .modal-buttons {
-      display: flex;
-      gap: 8px;
-      margin-top: 16px;
-      justify-content: flex-end;
-    }
-    .modal-buttons button {
-      padding: 8px 16px;
-      border-radius: 8px;
-      border: none;
-      cursor: pointer;
-      font-size: 0.9rem;
-    }
-    .modal-buttons .cancel-btn {
-      background: #e5e7eb;
-      color: #374151;
-    }
-    .modal-buttons .confirm-btn {
-      background: var(--accent);
-      color: white;
-    }
-
     @media (max-width: 880px) {
       .layout {
         grid-template-columns: 1fr;
@@ -625,9 +577,6 @@
           <div id="dropdown-content" class="dropdown-content">
             <a href="{% url 'profiles:profile_detail' user %}">View Profile</a>
             <a href="#" onclick="muteCurrentConversation(); return false;">Mute / Unmute</a>
-            <a href="#" id="add-member-link" onclick="showAddMemberModal(); return false;" style="{% if not is_group %}display: none;{% endif %}">Add member</a>
-            <a href="#" onclick="leaveCurrentConversation(); return false;">Leave conversation</a>
-            <a href="#" onclick="deleteCurrentConversation(); return false;">Delete for me</a>
             <a href="#" id="block-toggle" data-action="block" onclick="toggleBlockUser(); return false;" style="{% if is_group %}display: none;{% endif %}">Block user</a>
           </div>
         </div>
@@ -686,20 +635,6 @@
       {% endif %}
     </section>
   </main>
-
-  <!-- Add Member Modal -->
-  <div class="modal-overlay" id="add-member-modal">
-    <div class="modal">
-      <h3>Add member to group</h3>
-      <div class="user-search-container">
-        <input type="text" id="add-member-search" placeholder="Search users..." autocomplete="off"/>
-        <div class="search-results" id="add-member-results"></div>
-      </div>
-      <div class="modal-buttons">
-        <button class="cancel-btn" onclick="hideAddMemberModal()">Cancel</button>
-      </div>
-    </div>
-  </div>
 
   <script>
     const currentUser = "{{ request.user.username }}";
@@ -930,73 +865,6 @@
       window.location.href = data.url;
     });
 
-    // Add member modal
-    function showAddMemberModal() {
-      if (!getIsGroup()) return;
-      document.getElementById('add-member-modal').classList.add('show');
-      document.getElementById('add-member-search').focus();
-      toggleDropdown();
-    }
-
-    function hideAddMemberModal() {
-      document.getElementById('add-member-modal').classList.remove('show');
-      document.getElementById('add-member-search').value = '';
-      document.getElementById('add-member-results').innerHTML = '';
-    }
-
-    const addMemberSearch = document.getElementById('add-member-search');
-    const addMemberResults = document.getElementById('add-member-results');
-
-    addMemberSearch.addEventListener('input', function() {
-      clearTimeout(searchTimeout);
-      const query = this.value.trim();
-      
-      if (query.length < 2) {
-        addMemberResults.classList.remove('show');
-        return;
-      }
-
-      searchTimeout = setTimeout(async () => {
-        const response = await fetch(`/messages/search-users/?q=${encodeURIComponent(query)}`);
-        const data = await response.json();
-        
-        addMemberResults.innerHTML = '';
-        if (data.users.length === 0) {
-          addMemberResults.innerHTML = '<div class="search-result-item">No users found</div>';
-        } else {
-          data.users.forEach(user => {
-            const item = document.createElement('div');
-            item.className = 'search-result-item';
-            item.innerHTML = `
-              <span>${user.display_name} (@${user.username})</span>
-              <button class="add-btn" type="button">Add</button>
-            `;
-            item.querySelector('.add-btn').addEventListener('click', () => addMemberToGroup(user.username));
-            addMemberResults.appendChild(item);
-          });
-        }
-        addMemberResults.classList.add('show');
-      }, 300);
-    });
-
-    async function addMemberToGroup(username) {
-      const convId = getCurrentConversationId();
-      if (!convId) return;
-
-      const data = await makeRequest(`/messages/c/${convId}/add-member/`, 'POST', {
-        username: username
-      });
-
-      if (data.error) {
-        alert(data.error);
-        return;
-      }
-
-      hideAddMemberModal();
-      // Refresh the conversation to show updated participants
-      loadConversationById(convId);
-    }
-
     let chatPollInterval = null;
     let lastMessagesSnapshot = null;
 
@@ -1213,10 +1081,6 @@
         }
       }
 
-      // Show/hide add member and block options based on group status
-      if (addMemberLink) {
-        addMemberLink.style.display = isGroup ? 'block' : 'none';
-      }
       if (blockToggle) {
         blockToggle.style.display = isGroup ? 'none' : 'block';
       }
