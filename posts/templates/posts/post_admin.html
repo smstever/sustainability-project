@@ -199,9 +199,13 @@
             <div class="flag-main">
               <h2 class="flag-title">{{ flag.post.title }}</h2>
               <p class="flag-meta">
-                Flagged by {{ flag.flagged_by.username }} on {{ flag.created_at }}
+                Flagged by
+                <a href="{% url 'profiles:profile_detail' flag.flagged_by.username %}" class="back-link">
+                  {{ flag.flagged_by.username }}
+                </a>
+                on {{ flag.created_at }}
               </p>
-              {% if flag.reason %}
+                            {% if flag.reason %}
                 <p class="flag-reason"><strong>Reason:</strong> {{ flag.reason }}</p>
               {% endif %}
             </div>
