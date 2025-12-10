@@ -575,7 +575,6 @@
         <div class="dropdown" id="chat-menu-wrapper" style="{% if not conversation_id %}display: none;{% endif %}">
           <button class="menu-button" type="button" onclick="toggleDropdown()">⋯</button>
           <div id="dropdown-content" class="dropdown-content">
-            <a href="{% url 'profiles:profile_detail' user %}">View Profile</a>
             <a href="#" onclick="muteCurrentConversation(); return false;">Mute / Unmute</a>
             <a href="#" id="block-toggle" data-action="block" onclick="toggleBlockUser(); return false;" style="{% if is_group %}display: none;{% endif %}">Block user</a>
           </div>
