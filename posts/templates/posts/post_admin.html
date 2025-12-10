@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <title>Flagged Posts</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <style>
     :root {
@@ -14,8 +15,13 @@
       --muted: #6b7280;
       --radius: 14px;
     }
+
     * {
       box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
     }
 
     body {
@@ -28,32 +34,128 @@
       min-height: 100vh;
     }
 
-    .container {
-      max-width: 900px;
+    main.directory-layout {
+      max-width: 70%;
       margin: 0 auto;
-      padding: 30px 5vw;
+      padding: 24px 5vw 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      flex: 1;
+    }
+
+    .page-header h1 {
+      margin: 0;
+      font-size: 1.55rem;
+    }
+
+    .page-header .muted {
+      margin-top: 4px;
+      font-size: 0.9rem;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.9rem;
     }
 
     .card {
-      width: 700px;
       background: var(--card);
-      padding: 5px 2vw 20px 2vw;
       border-radius: var(--radius);
-      box-shadow: 0 18px 35px rgba(0,0,0,0.05);
-      margin-bottom: 20px;
+      padding: 20px 22px;
+      box-shadow: 0 18px 35px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .flag-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 0;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .flag-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .flag-main {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-width: 70%;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+
+    .flag-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .flag-meta {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .flag-reason {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+    }
+
+    .flag-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+      align-items: flex-end;
     }
 
     .btn {
       padding: 6px 12px;
-      border-radius: 10px;
+      border-radius: 999px;
       text-decoration: none;
       display: inline-block;
-      margin-right: 8px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
     }
 
-    .btn-success { background: #ccffcc; color: #008000; }
-    .btn-danger { background: #fee2e2; color: #b91c1c; }
-    .btn-secondary { background: #e5e7eb; color: #1f2937; }
+    .btn-success {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .btn-success:hover {
+      background: #bbf7d0;
+      transform: translateY(-1px);
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+    .btn-danger:hover {
+      background: #fecaca;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #1f2937;
+    }
+    .btn-secondary:hover {
+      background: #d1d5db;
+      transform: translateY(-1px);
+    }
 
     .back-link {
       display: inline-flex;
@@ -68,20 +170,18 @@
     .back-link:hover {
       text-decoration: underline;
     }
-
-    .text {
-      word-wrap: break-word;
-      overflow-wrap: break-word;
-    }
   </style>
 </head>
 
 <body>
   {% include "partials/navbar.html" %}
 
-  <div class="container">
-    <h1>Flagged Posts</h1>
-    <p class="muted">Browse posts that have been reported.</p>
+  <main class="directory-layout">
+    <header class="page-header">
+      <h1>Flagged Posts</h1>
+      <p class="muted">Review and resolve posts that have been reported.</p>
+    </header>
+
     {% if messages %}
       <div style="margin-bottom: 12px;">
         {% for message in messages %}
@@ -92,27 +192,41 @@
       </div>
     {% endif %}
 
-    {% for flag in flags %}
+    <section class="card">
+      {% for flag in flags %}
         {% if flag.post and flag.flagged_by %}
-            <div class="card">
-              <h3 class="text">{{ flag.post.title }}</h3>
-              <p style="color: var(--muted);">Flagged by: {{ flag.flagged_by.username }} on {{ flag.created_at }}</p>
+          <article class="flag-row">
+            <div class="flag-main">
+              <h2 class="flag-title">{{ flag.post.title }}</h2>
+              <p class="flag-meta">
+                Flagged by {{ flag.flagged_by.username }} on {{ flag.created_at }}
+              </p>
               {% if flag.reason %}
-              <p class="text"><strong>Reason:</strong> {{ flag.reason }}</p>
+                <p class="flag-reason"><strong>Reason:</strong> {{ flag.reason }}</p>
               {% endif %}
-
-              <a href="{% url 'posts:resolve_flag' flag.id %}" class="btn btn-success">Mark Resolved</a>
-              <a href="{% url 'posts:delete_post_admin' flag.post.id %}" class="btn btn-danger">Delete Post</a>
-              <a href="{% url 'posts:post_detail' flag.post.id %}" class="btn btn-secondary">View Post</a>
-
             </div>
+
+            <div class="flag-actions">
+              <a href="{% url 'posts:resolve_flag' flag.id %}" class="btn btn-success">
+                Mark Resolved
+              </a>
+              <a href="{% url 'posts:delete_post_admin' flag.post.id %}" class="btn btn-danger">
+                Delete Post
+              </a>
+              <a href="{% url 'posts:post_detail' flag.post.id %}" class="btn btn-secondary">
+                View Post
+              </a>
+            </div>
+          </article>
         {% endif %}
-    {% empty %}
-    <p>No flagged posts.</p>
-    {% endfor %}
+      {% empty %}
+        <p class="muted">No flagged posts.</p>
+      {% endfor %}
+    </section>
+
     <a href="{% url 'admin_dash:admin_dash' %}" class="back-link">
       ← Back to Admin
     </a>
-  </div>
+  </main>
 </body>
 </html>
