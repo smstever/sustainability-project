@@ -75,6 +75,10 @@
       font-weight: 500;
       white-space: nowrap;
     }
+    .pill.group {
+      background: rgba(16, 185, 129, 0.12);
+      color: #059669;
+    }
     .muted {
       color: var(--muted);
       font-size: 0.85rem;
@@ -94,6 +98,14 @@
       border-radius: 8px;
       font-size: 0.82rem;
       border: 1px solid #bbf7d0;
+    }
+    .error-message {
+      background: #fee2e2;
+      color: #b91c1c;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      border: 1px solid #fecaca;
     }
 
     /* LEFT: conversations list + start chat */
@@ -148,6 +160,17 @@
       font-weight: 500;
       color: #111827;
       text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .group-icon {
+      font-size: 0.75rem;
+      background: rgba(16, 185, 129, 0.12);
+      color: #059669;
+      padding: 2px 6px;
+      border-radius: 4px;
     }
 
     .delete-btn {
@@ -170,21 +193,94 @@
       padding-top: 12px;
       border-top: 1px dashed #e5e7eb;
     }
-    #start-chat-form {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+    
+    .new-chat-section {
       margin-top: 8px;
     }
-    #start-chat-form input[type="text"] {
-      flex: 1;
-      min-width: 160px;
+    
+    .user-search-container {
+      position: relative;
+    }
+    
+    #user-search-input {
+      width: 100%;
       padding: 8px 10px;
       border-radius: 8px;
       border: 1px solid #d1d5db;
       font-size: 0.9rem;
     }
-    #start-chat-form input[type="submit"] {
+    
+    .search-results {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: white;
+      border: 1px solid #d1d5db;
+      border-top: none;
+      border-radius: 0 0 8px 8px;
+      max-height: 200px;
+      overflow-y: auto;
+      z-index: 10;
+      display: none;
+    }
+    
+    .search-results.show {
+      display: block;
+    }
+    
+    .search-result-item {
+      padding: 8px 10px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .search-result-item:hover {
+      background: #f3f4f6;
+    }
+    
+    .search-result-item .add-btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    
+    .selected-users {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    
+    .selected-user-tag {
+      background: var(--accent-soft);
+      color: #1d4ed8;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    
+    .selected-user-tag .remove-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1;
+      color: #1d4ed8;
+      padding: 0;
+    }
+    
+    .start-chat-btn {
+      margin-top: 10px;
       padding: 8px 14px;
       border-radius: 999px;
       border: none;
@@ -193,9 +289,16 @@
       font-size: 0.9rem;
       font-weight: 500;
       cursor: pointer;
+      width: 100%;
     }
-    #start-chat-form input[type="submit"]:hover {
+    
+    .start-chat-btn:hover {
       filter: brightness(0.95);
+    }
+    
+    .start-chat-btn:disabled {
+      background: #d1d5db;
+      cursor: not-allowed;
     }
 
     /* RIGHT: chat pane */
@@ -253,6 +356,12 @@
     .conversation-tip {
       margin-bottom: 10px;
     }
+    
+    .participants-list {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
 
     .chat-window {
       flex: 1;
@@ -307,6 +416,21 @@
       color: #1f2937;
       border-bottom-left-radius: 4px;
     }
+    #messages li.system {
+      margin: 4px auto;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-style: italic;
+      text-align: center;
+      max-width: 100%;
+    }
+    #messages li .sender-name {
+      font-size: 0.7rem;
+      font-weight: 600;
+      margin-bottom: 2px;
+      opacity: 0.8;
+    }
 
     #chat-form {
       display: flex;
@@ -333,6 +457,54 @@
     }
     #chat-form input[type="submit"]:hover {
       filter: brightness(0.95);
+    }
+
+    /* Add member modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-overlay.show {
+      display: flex;
+    }
+    .modal {
+      background: white;
+      padding: 24px;
+      border-radius: var(--radius);
+      width: 90%;
+      max-width: 400px;
+    }
+    .modal h3 {
+      margin: 0 0 16px;
+    }
+    .modal-buttons {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+      justify-content: flex-end;
+    }
+    .modal-buttons button {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .modal-buttons .cancel-btn {
+      background: #e5e7eb;
+      color: #374151;
+    }
+    .modal-buttons .confirm-btn {
+      background: var(--accent);
+      color: white;
     }
 
     @media (max-width: 880px) {
@@ -370,11 +542,13 @@
                   <button
                     class="conversation-link"
                     type="button"
-                    data-username="{{ conv.username }}"
-                    data-user-display-name="{{ conv.user_display_name }}"
+                    data-username="{{ conv.username|default:'' }}"
+                    data-display-name="{{ conv.display_name }}"
                     data-conversation-id="{{ conv.conversation_id }}"
-                    data-url="{% url 'messaging:chat' username=conv.username %}">
-                    {{ conv.user_display_name }}
+                    data-is-group="{{ conv.is_group|yesno:'true,false' }}"
+                    data-url="{{ conv.url }}">
+                    {% if conv.is_group %}<span class="group-icon">👥</span>{% endif %}
+                    {{ conv.display_name }}
                   </button>
                   <button
                     class="delete-btn"
@@ -395,12 +569,16 @@
         <div class="start-chat-card">
           <h3 style="margin: 0 0 4px; font-size: 1rem;">Start a conversation</h3>
           <p class="muted" style="margin: 0 0 8px;">
-            Enter a username to open a new chat.
+            Search for users to start a chat. Add multiple users for a group chat.
           </p>
-          <form id="start-chat-form">
-            <input type="text" id="username-input" placeholder="Enter email" required/>
-            <input type="submit" value="Chat"/>
-          </form>
+          <div class="new-chat-section">
+            <div class="user-search-container">
+              <input type="text" id="user-search-input" placeholder="Search users..." autocomplete="off"/>
+              <div class="search-results" id="search-results"></div>
+            </div>
+            <div class="selected-users" id="selected-users"></div>
+            <button class="start-chat-btn" id="start-chat-btn" disabled>Start Chat</button>
+          </div>
         </div>
       </div>
     </section>
@@ -411,13 +589,14 @@
       id="chat-card"
       data-conversation-id="{{ conversation_id|default:'' }}"
       data-username="{{ user|default:'' }}"
-      data-user-display-name="{{ user_display_name|default:'' }}"
+      data-display-name="{{ display_name|default:'' }}"
+      data-is-group="{{ is_group|yesno:'true,false' }}"
     >
       <div class="conversation-header">
         <div>
           <h2 id="chat-username">
-            {% if user %}
-              {{ user_display_name }}
+            {% if display_name %}
+              {{ display_name }}
             {% else %}
               {% if conversations %}
                 Select a user
@@ -426,8 +605,10 @@
               {% endif %}
             {% endif %}
           </h2>
-          <span class="pill" id="chat-pill">
-            {% if user %}
+          <span class="pill {% if is_group %}group{% endif %}" id="chat-pill">
+            {% if is_group %}
+              Group chat
+            {% elif user or display_name %}
               Direct chat
             {% else %}
               {% if conversations %}
@@ -444,20 +625,27 @@
           <div id="dropdown-content" class="dropdown-content">
             <a href="{% url 'profiles:profile_detail' user %}">View Profile</a>
             <a href="#" onclick="muteCurrentConversation(); return false;">Mute / Unmute</a>
+            <a href="#" id="add-member-link" onclick="showAddMemberModal(); return false;" style="{% if not is_group %}display: none;{% endif %}">Add member</a>
             <a href="#" onclick="leaveCurrentConversation(); return false;">Leave conversation</a>
             <a href="#" onclick="deleteCurrentConversation(); return false;">Delete for me</a>
-            <a href="#" id="block-toggle" data-action="block" onclick="toggleBlockUser(); return false;">Block user</a>
+            <a href="#" id="block-toggle" data-action="block" onclick="toggleBlockUser(); return false;" style="{% if is_group %}display: none;{% endif %}">Block user</a>
           </div>
         </div>
       </div>
 
       <p class="muted conversation-tip" id="chat-tip">
-        Tip: Use the ⋯ menu to mute, leave, delete, or block this conversation.
+        Tip: Use the ⋯ menu to mute, leave, or delete this conversation.
       </p>
+      
+      <div class="participants-list" id="participants-list" style="{% if not is_group %}display: none;{% endif %}">
+        {% if participants %}
+          Participants: {{ participants|join:", " }}
+        {% endif %}
+      </div>
 
-      <div class="chat-window">
+      <div class="chat-window" id="chat-window">
         <div id="chat-empty-state" class="chat-empty-state">
-          {% if user %}
+          {% if user or display_name %}
             {% if chat_messages %}
             {% else %}
               <h3>No messages yet</h3>
@@ -469,7 +657,7 @@
               <p class="muted">Select someone on the left to start chatting.</p>
             {% else %}
               <h3>Start a chat</h3>
-              <p class="muted">Input a name on the left to start a chat!</p>
+              <p class="muted">Search for users on the left to start a chat!</p>
             {% endif %}
           {% endif %}
         </div>
@@ -483,12 +671,12 @@
         </ul>
       </div>
 
-      <form id="chat-form" {% if not user %}style="display:none;"{% endif %}>
+      <form id="chat-form" {% if not user and not display_name %}style="display:none;"{% endif %}>
         <input type="text" id="message-input" placeholder="Type a message..." required/>
         <input type="submit" value="Send"/>
       </form>
 
-      {% if not user %}
+      {% if not user and not display_name %}
         <p class="muted" id="chat-placeholder-text" style="margin-top: 4px;">
           Select a user or start a new conversation to send messages.
         </p>
@@ -498,6 +686,20 @@
       {% endif %}
     </section>
   </main>
+
+  <!-- Add Member Modal -->
+  <div class="modal-overlay" id="add-member-modal">
+    <div class="modal">
+      <h3>Add member to group</h3>
+      <div class="user-search-container">
+        <input type="text" id="add-member-search" placeholder="Search users..." autocomplete="off"/>
+        <div class="search-results" id="add-member-results"></div>
+      </div>
+      <div class="modal-buttons">
+        <button class="cancel-btn" onclick="hideAddMemberModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     const currentUser = "{{ request.user.username }}";
@@ -511,7 +713,13 @@
     const chatForm = document.getElementById('chat-form');
     const messageInput = document.getElementById('message-input');
     const chatPlaceholderText = document.getElementById('chat-placeholder-text');
-    const chatWindow = document.querySelector('.chat-window');
+    const chatWindow = document.getElementById('chat-window');
+    const participantsList = document.getElementById('participants-list');
+    const addMemberLink = document.getElementById('add-member-link');
+    const blockToggle = document.getElementById('block-toggle');
+
+    // Selected users for new chat
+    let selectedUsers = [];
 
     function toggleDropdown() {
       const menu = document.getElementById('dropdown-content');
@@ -530,17 +738,25 @@
           }
         }
       }
+      // Close search results when clicking outside
+      if (!event.target.closest('.user-search-container')) {
+        document.getElementById('search-results').classList.remove('show');
+      }
     };
 
-    async function makeRequest(url, method = 'POST') {
+    async function makeRequest(url, method = 'POST', body = null) {
       const csrfToken = '{{ csrf_token }}';
-      const response = await fetch(url, {
+      const options = {
         method: method,
         headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
+          'Content-Type': 'application/json',
           'X-CSRFToken': csrfToken
         }
-      });
+      };
+      if (body) {
+        options.body = JSON.stringify(body);
+      }
+      const response = await fetch(url, options);
       return response.json();
     }
 
@@ -551,13 +767,16 @@
       return chatCard.getAttribute('data-username');
     }
     function getCurrentDisplayName() {
-        return chatCard.getAttribute('data-user-display-name');
+      return chatCard.getAttribute('data-display-name');
+    }
+    function getIsGroup() {
+      return chatCard.getAttribute('data-is-group') === 'true';
     }
 
     async function muteCurrentConversation() {
       const convId = getCurrentConversationId();
       if (!convId) return;
-      const url = `{% url 'messaging:mute_conversation' 0 %}`.replace('/0/', '/' + convId + '/');
+      const url = `/messages/${convId}/mute/`;
       const data = await makeRequest(url);
       alert(data.muted ? 'Conversation muted' : 'Conversation unmuted');
       toggleDropdown();
@@ -566,7 +785,7 @@
     async function leaveCurrentConversation() {
       const convId = getCurrentConversationId();
       if (!convId) return;
-      const url = `{% url 'messaging:leave_conversation' 0 %}`.replace('/0/', '/' + convId + '/');
+      const url = `/messages/${convId}/leave/`;
       const data = await makeRequest(url);
       if (data.success) {
         alert('Left conversation');
@@ -577,7 +796,7 @@
     async function deleteCurrentConversation() {
       const convId = getCurrentConversationId();
       if (!convId) return;
-      const url = `{% url 'messaging:delete_conversation' 0 %}`.replace('/0/', '/' + convId + '/');
+      const url = `/messages/${convId}/delete/`;
       const data = await makeRequest(url);
       if (data.success) {
         alert('Conversation deleted');
@@ -597,6 +816,7 @@
         link.dataset.action = "block";
       }
     }
+
     async function toggleBlockUser() {
       const username = getCurrentUsername();
       const link = document.getElementById('block-toggle');
@@ -606,15 +826,14 @@
 
       let url;
       if (action === "block") {
-        url = `{% url 'messaging:block_user' 'dummy' %}`.replace('dummy', encodeURIComponent(username));
+        url = `/messages/block/${encodeURIComponent(username)}/`;
       } else {
-        url = `{% url 'messaging:unblock_user' 'dummy' %}`.replace('dummy', encodeURIComponent(username));
+        url = `/messages/unblock/${encodeURIComponent(username)}/`;
       }
 
       const data = await makeRequest(url);
 
       if (data.success) {
-        // Flip the menu label
         updateBlockMenu(action === "block");
       } else {
         alert(data.error || "Failed");
@@ -623,35 +842,159 @@
       toggleDropdown();
     }
 
-    async function blockCurrentUser() {
-      const username = getCurrentUsername();
-      if (!username) return;
-      if (confirm('Are you sure you want to block ' + username + '?')) {
-        const url = `{% url 'messaging:block_user' 'dummy' %}`.replace('dummy', encodeURIComponent(username));
-        const data = await makeRequest(url);
-        if (data.success) {
-          alert('User blocked');
-          window.location.href = '{% url "messaging:messages" %}';
-        } else {
-          alert(data.error || 'Failed to block user');
-        }
+    // User search functionality
+    const userSearchInput = document.getElementById('user-search-input');
+    const searchResults = document.getElementById('search-results');
+    const selectedUsersContainer = document.getElementById('selected-users');
+    const startChatBtn = document.getElementById('start-chat-btn');
+
+    let searchTimeout;
+    userSearchInput.addEventListener('input', function() {
+      clearTimeout(searchTimeout);
+      const query = this.value.trim();
+      
+      if (query.length < 2) {
+        searchResults.classList.remove('show');
+        return;
       }
+
+      searchTimeout = setTimeout(async () => {
+        const response = await fetch(`/messages/search-users/?q=${encodeURIComponent(query)}`);
+        const data = await response.json();
+        
+        searchResults.innerHTML = '';
+        if (data.users.length === 0) {
+          searchResults.innerHTML = '<div class="search-result-item">No users found</div>';
+        } else {
+          data.users.forEach(user => {
+            if (!selectedUsers.includes(user.username)) {
+              const item = document.createElement('div');
+              item.className = 'search-result-item';
+              item.innerHTML = `
+                <span>${user.display_name} (@${user.username})</span>
+                <button class="add-btn" type="button">Add</button>
+              `;
+              item.querySelector('.add-btn').addEventListener('click', () => addUser(user));
+              searchResults.appendChild(item);
+            }
+          });
+        }
+        searchResults.classList.add('show');
+      }, 300);
+    });
+
+    function addUser(user) {
+      if (selectedUsers.length >= 9) {
+        alert('Maximum 10 participants allowed (including yourself)');
+        return;
+      }
+      
+      selectedUsers.push(user.username);
+      renderSelectedUsers();
+      userSearchInput.value = '';
+      searchResults.classList.remove('show');
+    }
+
+    function removeUser(username) {
+      selectedUsers = selectedUsers.filter(u => u !== username);
+      renderSelectedUsers();
+    }
+
+    function renderSelectedUsers() {
+      selectedUsersContainer.innerHTML = '';
+      selectedUsers.forEach(username => {
+        const tag = document.createElement('span');
+        tag.className = 'selected-user-tag';
+        tag.innerHTML = `
+          ${username}
+          <button class="remove-btn" type="button" onclick="removeUser('${username}')">&times;</button>
+        `;
+        selectedUsersContainer.appendChild(tag);
+      });
+      startChatBtn.disabled = selectedUsers.length === 0;
+    }
+
+    startChatBtn.addEventListener('click', async function() {
+      if (selectedUsers.length === 0) return;
+
+      const data = await makeRequest('/messages/create/', 'POST', {
+        participants: selectedUsers
+      });
+
+      if (data.error) {
+        alert(data.error);
+        return;
+      }
+
+      // Navigate to the new conversation
+      window.location.href = data.url;
+    });
+
+    // Add member modal
+    function showAddMemberModal() {
+      if (!getIsGroup()) return;
+      document.getElementById('add-member-modal').classList.add('show');
+      document.getElementById('add-member-search').focus();
       toggleDropdown();
     }
-    async function unblockCurrentUser() {
-      const username = getCurrentUsername();
-      if (!username) return;
-      if (confirm('Are you sure you want to unblock ' + username + '?')) {
-        const url = `{% url 'messaging:unblock_user' 'dummy' %}`.replace('dummy', encodeURIComponent(username));
-        const data = await makeRequest(url);
-        if (data.success) {
-          alert('User unblocked');
-          window.location.href = '{% url "messaging:messages" %}';
-        } else {
-          alert(data.error || 'Failed to unblock user');
-        }
+
+    function hideAddMemberModal() {
+      document.getElementById('add-member-modal').classList.remove('show');
+      document.getElementById('add-member-search').value = '';
+      document.getElementById('add-member-results').innerHTML = '';
+    }
+
+    const addMemberSearch = document.getElementById('add-member-search');
+    const addMemberResults = document.getElementById('add-member-results');
+
+    addMemberSearch.addEventListener('input', function() {
+      clearTimeout(searchTimeout);
+      const query = this.value.trim();
+      
+      if (query.length < 2) {
+        addMemberResults.classList.remove('show');
+        return;
       }
-      toggleDropdown();
+
+      searchTimeout = setTimeout(async () => {
+        const response = await fetch(`/messages/search-users/?q=${encodeURIComponent(query)}`);
+        const data = await response.json();
+        
+        addMemberResults.innerHTML = '';
+        if (data.users.length === 0) {
+          addMemberResults.innerHTML = '<div class="search-result-item">No users found</div>';
+        } else {
+          data.users.forEach(user => {
+            const item = document.createElement('div');
+            item.className = 'search-result-item';
+            item.innerHTML = `
+              <span>${user.display_name} (@${user.username})</span>
+              <button class="add-btn" type="button">Add</button>
+            `;
+            item.querySelector('.add-btn').addEventListener('click', () => addMemberToGroup(user.username));
+            addMemberResults.appendChild(item);
+          });
+        }
+        addMemberResults.classList.add('show');
+      }, 300);
+    });
+
+    async function addMemberToGroup(username) {
+      const convId = getCurrentConversationId();
+      if (!convId) return;
+
+      const data = await makeRequest(`/messages/c/${convId}/add-member/`, 'POST', {
+        username: username
+      });
+
+      if (data.error) {
+        alert(data.error);
+        return;
+      }
+
+      hideAddMemberModal();
+      // Refresh the conversation to show updated participants
+      loadConversationById(convId);
     }
 
     let chatPollInterval = null;
@@ -665,11 +1008,17 @@
     }
 
     async function fetchLatestMessagesForCurrentChat() {
+      const convId = getCurrentConversationId();
       const username = getCurrentUsername();
-      if (!username) return;
+      
+      if (!convId && !username) return;
 
-      const base = `{% url 'messaging:chat' username='__USERNAME__' %}`;
-      const url = base.replace('__USERNAME__', encodeURIComponent(username));
+      let url;
+      if (convId) {
+        url = `/messages/c/${convId}/`;
+      } else {
+        url = `/messages/${encodeURIComponent(username)}/`;
+      }
 
       try {
         const response = await fetch(url, {
@@ -689,23 +1038,45 @@
         if (snapshot === lastMessagesSnapshot) return;
 
         lastMessagesSnapshot = snapshot;
-        renderMessages(msgs);
+        renderMessages(msgs, data.is_group);
+        
+        // Update participants list if it changed
+        if (data.participants) {
+          updateParticipantsList(data.participants);
+        }
       } catch (err) {
         console.error("Polling error:", err);
       }
     }
 
+    function updateParticipantsList(participants) {
+      if (participantsList && participants) {
+        participantsList.textContent = 'Participants: ' + participants.join(', ');
+      }
+    }
+
     function styleExistingMessages() {
       if (!messagesList) return;
+      const isGroup = getIsGroup();
 
       Array.from(messagesList.children).forEach(li => {
         const raw = li.textContent || '';
         const { sender, text } = parseRawMessage(raw);
-        li.textContent = text;
-        li.classList.remove('own', 'other');
-        if (sender === currentUser) {
+        
+        li.classList.remove('own', 'other', 'system');
+        
+        if (sender === '__system__') {
+          li.textContent = text;
+          li.classList.add('system');
+        } else if (sender === currentUser) {
+          li.textContent = text;
           li.classList.add('own');
         } else {
+          if (isGroup && sender) {
+            li.innerHTML = `<div class="sender-name">${sender}</div>${text}`;
+          } else {
+            li.textContent = text;
+          }
           li.classList.add('other');
         }
       });
@@ -722,7 +1093,6 @@
 
       const idx = raw.indexOf(':');
       if (idx === -1) {
-        // No "username: " prefix found
         return { sender: null, text: raw };
       }
 
@@ -732,33 +1102,42 @@
       return { sender, text };
     }
 
-    function renderMessages(rawMessages) {
-        if (!messagesList) return;
-        messagesList.innerHTML = '';
-        rawMessages.forEach(raw => {
-          const { sender, text } = parseRawMessage(raw);
-          const li = document.createElement('li');
+    function renderMessages(rawMessages, isGroup = false) {
+      if (!messagesList) return;
+      messagesList.innerHTML = '';
+      rawMessages.forEach(raw => {
+        const { sender, text } = parseRawMessage(raw);
+        const li = document.createElement('li');
+        
+        if (sender === '__system__') {
           li.textContent = text;
-          if (sender === currentUser) {
-            li.classList.add('own');
+          li.classList.add('system');
+        } else if (sender === currentUser) {
+          li.textContent = text;
+          li.classList.add('own');
+        } else {
+          if (isGroup && sender) {
+            li.innerHTML = `<div class="sender-name">${sender}</div>${text}`;
           } else {
-            li.classList.add('other');
+            li.textContent = text;
           }
-          messagesList.appendChild(li);
-        });
-        scrollChatToBottom();
-        if (chatEmptyState) {
-          if (rawMessages.length === 0) {
-            chatEmptyState.innerHTML = `
-              <h3>No messages yet</h3>
-              <p class="muted">Say hi 👋 to start the conversation.</p>
-            `;
-            chatEmptyState.style.display = 'block';
-          } else {
-            chatEmptyState.style.display = 'none';
-          }
+          li.classList.add('other');
+        }
+        messagesList.appendChild(li);
+      });
+      scrollChatToBottom();
+      if (chatEmptyState) {
+        if (rawMessages.length === 0) {
+          chatEmptyState.innerHTML = `
+            <h3>No messages yet</h3>
+            <p class="muted">Say hi 👋 to start the conversation.</p>
+          `;
+          chatEmptyState.style.display = 'block';
+        } else {
+          chatEmptyState.style.display = 'none';
         }
       }
+    }
 
     async function loadConversation(username, url) {
       if (!username || !url) return;
@@ -777,39 +1156,89 @@
         }
 
         const data = await response.json();
-        const convId = data.conversation_id;
-        const userDisplayName = data.user_display_name;
-        const msgs = data.messages || [];
-
-        chatCard.setAttribute('data-conversation-id', convId || '');
-        chatCard.setAttribute('data-username', username);
-        chatCard.setAttribute('data-user-display-name', userDisplayName);
-
-        chatUsernameEl.textContent = userDisplayName;
-        chatPillEl.textContent = 'Direct chat';
-
-        if (chatMenuWrapper) {
-          chatMenuWrapper.style.display = convId ? 'block' : 'none';
-        }
-        if (chatPlaceholderText) {
-          chatPlaceholderText.style.display = 'none';
-        }
-        if (chatForm) {
-          chatForm.style.display = 'flex';
-        }
-        if (convId) {
-          ensureConversationInList(username, userDisplayName, convId);
-        }
-        renderMessages(msgs);
-        if ("is_blocked" in data) {
-          updateBlockMenu(data.is_blocked);
-        }
-        lastMessagesSnapshot = JSON.stringify(msgs);
-        startChatPolling();
+        updateChatPanel(data, username);
       } catch (err) {
         console.error(err);
         alert('Error loading conversation');
       }
+    }
+
+    async function loadConversationById(conversationId) {
+      const url = `/messages/c/${conversationId}/`;
+      
+      try {
+        const response = await fetch(url, {
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Accept': 'application/json'
+          }
+        });
+
+        if (!response.ok) {
+          alert('Failed to load conversation');
+          return;
+        }
+
+        const data = await response.json();
+        updateChatPanel(data);
+      } catch (err) {
+        console.error(err);
+        alert('Error loading conversation');
+      }
+    }
+
+    function updateChatPanel(data, username = '') {
+      const convId = data.conversation_id;
+      const displayName = data.display_name || data.user_display_name;
+      const msgs = data.messages || [];
+      const isGroup = data.is_group || false;
+      const participants = data.participants || [];
+
+      chatCard.setAttribute('data-conversation-id', convId || '');
+      chatCard.setAttribute('data-username', username || (isGroup ? '' : participants.find(p => p !== currentUser) || ''));
+      chatCard.setAttribute('data-display-name', displayName);
+      chatCard.setAttribute('data-is-group', isGroup ? 'true' : 'false');
+
+      chatUsernameEl.textContent = displayName;
+      chatPillEl.textContent = isGroup ? 'Group chat' : 'Direct chat';
+      chatPillEl.classList.toggle('group', isGroup);
+
+      // Update participants list
+      if (participantsList) {
+        if (isGroup) {
+          participantsList.style.display = 'block';
+          participantsList.textContent = 'Participants: ' + participants.join(', ');
+        } else {
+          participantsList.style.display = 'none';
+        }
+      }
+
+      // Show/hide add member and block options based on group status
+      if (addMemberLink) {
+        addMemberLink.style.display = isGroup ? 'block' : 'none';
+      }
+      if (blockToggle) {
+        blockToggle.style.display = isGroup ? 'none' : 'block';
+      }
+
+      if (chatMenuWrapper) {
+        chatMenuWrapper.style.display = convId ? 'block' : 'none';
+      }
+      if (chatPlaceholderText) {
+        chatPlaceholderText.style.display = 'none';
+      }
+      if (chatForm) {
+        chatForm.style.display = 'flex';
+      }
+      if (convId && !isGroup) {
+        ensureConversationInList(username, displayName, convId, isGroup);
+      }
+      renderMessages(msgs, isGroup);
+      if ("is_blocked" in data) {
+        updateBlockMenu(data.is_blocked);
+      }
+      lastMessagesSnapshot = JSON.stringify(msgs);
+      startChatPolling();
     }
 
     const conversationList = document.getElementById('conversation-list');
@@ -817,22 +1246,17 @@
       conversationList.addEventListener('click', (event) => {
         const btn = event.target.closest('.conversation-link');
         if (!btn) return;
-        const username = btn.dataset.username;
+        
+        const isGroup = btn.dataset.isGroup === 'true';
+        const convId = btn.dataset.conversationId;
         const url = btn.dataset.url;
-        loadConversation(username, url);
-      });
-    }
+        const username = btn.dataset.username;
 
-    const startChatForm = document.getElementById('start-chat-form');
-    if (startChatForm) {
-      startChatForm.addEventListener('submit', function (event) {
-        event.preventDefault();
-        const username = document.getElementById('username-input').value.trim();
-        if (!username) return;
-
-        const base = `{% url 'messaging:chat' username='__USERNAME__' %}`;
-        const url = base.replace('__USERNAME__', encodeURIComponent(username));
-        loadConversation(username, url);
+        if (isGroup) {
+          loadConversationById(convId);
+        } else {
+          loadConversation(username, url);
+        }
       });
     }
 
@@ -840,30 +1264,45 @@
       chatForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const message = messageInput.value.trim();
+        if (!message) return;
+
+        const convId = getCurrentConversationId();
         const targetUser = getCurrentUsername();
-        if (!message || !targetUser) return;
+        
+        if (!convId && !targetUser) return;
 
         const csrfToken = '{{ csrf_token }}';
+        const bodyParams = new URLSearchParams({ message: message });
+        
+        if (convId) {
+          bodyParams.append('conversation_id', convId);
+        } else {
+          bodyParams.append('target_user', targetUser);
+        }
+
         const response = await fetch("{% url 'messaging:send' %}", {
           method: 'POST',
           headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             'X-CSRFToken': csrfToken
           },
-          body: new URLSearchParams({
-            target_user: targetUser,
-            message: message
-          })
+          body: bodyParams
         });
 
+        const data = await response.json();
+        
         if (response.ok) {
-          const data = await response.json();
-          renderMessages(data.messages);
+          renderMessages(data.messages, getIsGroup());
           messageInput.value = '';
           messageInput.focus();
           scrollChatToBottom();
+          
+          // Update conversation ID if we just created a new conversation
+          if (data.conversation_id) {
+            chatCard.setAttribute('data-conversation-id', data.conversation_id);
+          }
         } else {
-          alert('Failed to send message');
+          alert(data.error || 'Failed to send message');
         }
       });
     }
@@ -884,20 +1323,21 @@
         form.submit();
       }
     }
+
     function scrollChatToBottom() {
       if (!chatWindow) return;
       chatWindow.scrollTop = chatWindow.scrollHeight;
     }
-    function ensureConversationInList(username, userDisplayName, conversationId) {
+
+    function ensureConversationInList(username, displayName, conversationId, isGroup = false) {
       const list = document.getElementById('conversation-list');
       if (!list) return;
 
       const existingBtn = list.querySelector(
-        `.conversation-link[data-username="${username}"]`
+        `.conversation-link[data-conversation-id="${conversationId}"]`
       );
 
       if (existingBtn) {
-        existingBtn.dataset.conversationId = conversationId;
         return;
       }
 
@@ -907,13 +1347,17 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'conversation-link';
-      btn.dataset.username = username;
-      btn.dataset.userDisplayName = userDisplayName
+      btn.dataset.username = username || '';
+      btn.dataset.displayName = displayName;
       btn.dataset.conversationId = conversationId;
-
-      const base = `{% url 'messaging:chat' username='__USERNAME__' %}`;
-      btn.dataset.url = base.replace('__USERNAME__', encodeURIComponent(username));
-      btn.textContent = userDisplayName;
+      btn.dataset.isGroup = isGroup ? 'true' : 'false';
+      btn.dataset.url = isGroup ? `/messages/c/${conversationId}/` : `/messages/${encodeURIComponent(username)}/`;
+      
+      if (isGroup) {
+        btn.innerHTML = `<span class="group-icon">👥</span> ${displayName}`;
+      } else {
+        btn.textContent = displayName;
+      }
 
       const deleteBtn = document.createElement('button');
       deleteBtn.type = 'button';
@@ -927,9 +1371,9 @@
     }
 
     styleExistingMessages();
-    if (getCurrentUsername()) {
+    if (getCurrentConversationId() || getCurrentUsername()) {
       const initialMessages = [];
-      const liItems = document.querySelectorAll("#messages-list li");
+      const liItems = document.querySelectorAll("#messages li");
       liItems.forEach(li => initialMessages.push(li.textContent));
       lastMessagesSnapshot = JSON.stringify(initialMessages);
       startChatPolling();
