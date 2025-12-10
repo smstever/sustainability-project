@@ -63,6 +63,15 @@
   <div class="container">
     <h1>Flagged Posts</h1>
     <p class="muted">Browse posts that have been reported.</p>
+    {% if messages %}
+      <div style="margin-bottom: 12px;">
+        {% for message in messages %}
+          <div style="padding: 10px 14px; border-radius: 12px; background: #ccffcc; color: #006400; margin-bottom: 6px;">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
 
     {% for flag in flags %}
         {% if flag.post and flag.flagged_by %}
