@@ -587,7 +587,7 @@
       
       <div class="participants-list" id="participants-list" style="{% if not is_group %}display: none;{% endif %}">
         {% if participants %}
-          Participants: {{ display_name }}, {{ request.user.userprofile.name }} (self)
+          Participants: {{ display_name }}, and (self)
         {% endif %}
       </div>
 
@@ -917,8 +917,10 @@
     }
 
     function updateParticipantsList(participants) {
-      if (participantsList && participants) {
-        participantsList.textContent = 'Participants: ' + participants.join(', ');
+      const displayName = getCurrentDisplayName()
+      const username = getCurrentUsername()
+        if (participantsList && participants) {
+        participantsList.textContent = 'Participants: ' + displayName + ', and (self)';
       }
     }
 
@@ -1074,7 +1076,7 @@
       if (participantsList) {
         if (isGroup) {
           participantsList.style.display = 'block';
-          participantsList.textContent = 'Participants: ' + participants.join(', ');
+          participantsList.textContent = 'Participants: ' + displayName + ', and (self)';
         } else {
           participantsList.style.display = 'none';
         }
