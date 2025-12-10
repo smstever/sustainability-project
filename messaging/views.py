@@ -162,7 +162,10 @@ def _build_conversation_list(current_user):
                 'url': f'/messages/c/{convo.id}/'
             })
         else:
-            other_username = [p for p in convo.participants if p != current_user.username][0]
+            other_participants = [p for p in convo.participants if p != current_user.username]
+            if not other_participants:
+                continue
+            other_username = other_participants[0]
             user_profile = UserProfile.objects.filter(username=other_username).first()
             display_name = user_profile.name if user_profile else other_username
             result.append({
