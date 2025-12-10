@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import login_required
+from django.http import Http404
 from django.shortcuts import render, redirect, get_object_or_404
 
 from .forms import PostForm, ReportForm
@@ -34,6 +35,10 @@ def create_post(request):
 def post_detail(request, pk):
     post = get_object_or_404(Post, pk=pk)
     user = get_object_or_404(UserProfile, username=post.author)
+
+    if post.is_public == False and request.user != post.author:
+        return render(request, "404.html", status=404)
+
     return render(request, "posts/post_detail.html", {"post": post, "author_user" : user})
 
 
