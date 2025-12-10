@@ -36,7 +36,7 @@ def post_detail(request, pk):
     post = get_object_or_404(Post, pk=pk)
     user = get_object_or_404(UserProfile, username=post.author)
 
-    if post.is_public == False and request.user != post.author:
+    if post.is_public == False and request.user != post.author and request.user.is_staff == False:
         return render(request, "404.html", status=404)
 
     return render(request, "posts/post_detail.html", {"post": post, "author_user" : user})
