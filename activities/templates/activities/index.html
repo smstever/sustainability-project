@@ -75,10 +75,26 @@
 
         .page-title {
             display: flex;
-            justify-content: space-between;
+            justify-content: space-between; 
             align-items: center;
-            gap: 14px;
-            margin-bottom: 16px;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .title-block {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .title-block h1 {
+            margin: 0;
+        }
+
+        .title-block p {
+            color: var(--muted);
+            font-style: italic;
+            font-size: 0.9rem;
+            margin-top: 4px;
         }
 
         h1 {
@@ -292,14 +308,17 @@
 
     <div class="page">
         <div class="page-title">
-            <h1>Activities</h1>
+            <div class="title-block">
+                <h1>Activities</h1>
+                <p>Log your daily activities here</p>
+            </div>
+        
             <form method="GET" class="search-bar">
                 {% csrf_token %}
                 <input type="search" name="search" placeholder="Find activity..." value="{{ search }}">
                 <button type="submit">Search</button>
             </form>
-        </div>
-
+        </div>        
         <form method="GET">
             {% csrf_token %}
             <select name="filter" id="filter">
