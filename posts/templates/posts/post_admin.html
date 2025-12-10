@@ -54,6 +54,20 @@
     .btn-success { background: #ccffcc; color: #008000; }
     .btn-danger { background: #fee2e2; color: #b91c1c; }
     .btn-secondary { background: #e5e7eb; color: #1f2937; }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-decoration: none;
+      margin-top: 4px;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
   </style>
 </head>
 
@@ -91,7 +105,9 @@
     {% empty %}
     <p>No flagged posts.</p>
     {% endfor %}
+    <a href="{% url 'admin_dash:admin_dash' %}" class="back-link">
+      ← Back to Admin
+    </a>
   </div>
-
 </body>
 </html>
