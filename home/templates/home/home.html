@@ -285,7 +285,7 @@
                         <li><a href="{% url 'profiles:profile_list' %}">🧑‍💼 All Profiles</a></li>
                     {% endif %}
                     <li><a href="{% url 'activities:index' %}">🗂 Activities Search</a></li>
-                    <li><a href="{% url 'activities:data_summary' %}">Data Summary</a></li>
+                    <li><a href="{% url 'activities:data_summary' %}">📊 Data Summary</a></li>
                     <li><a href="{% url 'activities:my_fave' %}">⭐ My Favorite Activities</a></li>
                 {% endif %}
             </ul>
@@ -342,7 +342,7 @@
                                 {% endif %}
                             </div>
                             <div class="post-card-meta">
-                                By {{ author_user.name }}
+                                By {{ post.author }}
                                 · {{ post.created_at|date:"M j, Y, g:i a" }}
                             </div>
                         </div>
